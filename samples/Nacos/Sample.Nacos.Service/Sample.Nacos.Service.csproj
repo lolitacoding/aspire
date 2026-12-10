@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>Sample.Nacos.Service</RootNamespace>
+    <AssemblyName>Sample.Nacos.Service</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>false</EnableAotAnalyzer>
+    <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The service consumes the published Lolitacoding.Nacos packages, exactly as a user would.
+         Only the Aspire client integration is a local project reference. -->
+    <PackageReference Include="Lolitacoding.Nacos" />
+    <PackageReference Include="Lolitacoding.Nacos.Extensions.DependencyInjection" />
+    <PackageReference Include="Lolitacoding.Nacos.Extensions.Configuration" />
+    <PackageReference Include="Lolitacoding.Nacos.AspNetCore" />
+    <ProjectReference Include="..\..\..\src\Nacos\Lolitacoding.Aspire.Nacos\Lolitacoding.Aspire.Nacos.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/Nacos/">
+    <Project Path="src/Nacos/Lolitacoding.Aspire.Hosting.Nacos/Lolitacoding.Aspire.Hosting.Nacos.csproj" />
+    <Project Path="src/Nacos/Lolitacoding.Aspire.Nacos/Lolitacoding.Aspire.Nacos.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Lolitacoding.Aspire.Nacos.Tests/Lolitacoding.Aspire.Nacos.Tests.csproj" />
+  </Folder>
+  <Folder Name="/samples/Nacos/">
+    <Project Path="samples/Nacos/Sample.Nacos.AppHost/Sample.Nacos.AppHost.csproj" />
+    <Project Path="samples/Nacos/Sample.Nacos.Service/Sample.Nacos.Service.csproj" />
+  </Folder>
+</Solution>

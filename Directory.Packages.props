@@ -1,0 +1,49 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- Central package version management: .csproj files never carry versions. -->
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup Label="Build, analyzers and versioning">
+    <PackageVersion Include="MinVer" Version="8.0.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" />
+    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.100" />
+  </ItemGroup>
+
+  <ItemGroup Label="Aspire integration">
+    <PackageVersion Include="Aspire.Hosting" Version="17.0.0" />
+    <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.0" />
+    <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Lolitacoding Nacos packages">
+    <!-- The client integration consumes the published core package. Bump these together with a
+         core release, then run the unit tests before tagging this repository. -->
+    <PackageVersion Include="Lolitacoding.Nacos" Version="0.1.0-preview.1" />
+    <PackageVersion Include="Lolitacoding.Nacos.Extensions.DependencyInjection" Version="0.1.0-preview.1" />
+    <PackageVersion Include="Lolitacoding.Nacos.Extensions.Configuration" Version="0.1.0-preview.1" />
+    <PackageVersion Include="Lolitacoding.Nacos.AspNetCore" Version="0.1.0-preview.1" />
+  </ItemGroup>
+
+  <ItemGroup Label="Microsoft.Extensions">
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Testing">
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <PackageVersion Include="Shouldly" Version="4.3.0" />
+    <PackageVersion Include="NSubstitute" Version="6.2.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Transitive dependencies pinned past a security advisory">
+    <!-- Aspire.Hosting brings in StreamJsonRpc, which resolves MessagePack, and NuGet's audit reports
+         some of those releases as vulnerable (GHSA-qhrr-8q5h-9q3h). Aspire 17.0.0 requires 2.5.307
+         or later, so the pin tracks that floor. -->
+    <PackageVersion Include="MessagePack" Version="2.5.307" />
+  </ItemGroup>
+
+</Project>
