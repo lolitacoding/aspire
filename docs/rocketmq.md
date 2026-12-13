@@ -50,7 +50,7 @@ IResourceBuilder<ContainerResource> topics = builder
         "-c",
         """
         until ./mqadmin clusterList -n "$NAMESRV_ADDR" 2>/dev/null | grep -q DefaultCluster; do sleep 2; done
-        ./mqadmin updateTopic -n "$NAMESRV_ADDR" -c DefaultCluster -t orders -r 4
+        ./mqadmin updateTopic -n "$NAMESRV_ADDR" -c DefaultCluster -t orders -r 8 -w 8
         """);
 
 builder.AddDotnetProject("my-api", "../MyApi/MyApi.csproj")
@@ -73,6 +73,12 @@ throws `CODE: 17 DESC: No topic route info in name server for the topic: ...`. T
 means the Broker registered) and then runs `mqadmin updateTopic` for each topic. `updateTopic` is
 idempotent, so it also works when the topic already exists in a persisted store. Waiting for the
 container with `WaitForCompletion` keeps a referencing service from sending before the topics exist.
+
+Pass the same number of read and write queues (`-r 8 -w 8`, the Broker defaults). `updateTopic`
+keeps the Broker's default of 8 write queues when only `-r` is given, and the Broker accepts
+messages for queues that no consumer reads: a producer then places roughly half of its messages in
+queues that a consumer subscribed to the topic's 4 read queues never pulls from, so receives
+intermittently return nothing.
 
 ## 2. Consume the connection string
 

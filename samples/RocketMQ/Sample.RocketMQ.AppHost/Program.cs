@@ -26,7 +26,7 @@ IResourceBuilder<ContainerResource> topics = builder
         "-c",
         """
         until ./mqadmin clusterList -n "$NAMESRV_ADDR" 2>/dev/null | grep -q DefaultCluster; do sleep 2; done
-        ./mqadmin updateTopic -n "$NAMESRV_ADDR" -c DefaultCluster -t sample-topic -r 4
+        ./mqadmin updateTopic -n "$NAMESRV_ADDR" -c DefaultCluster -t sample-topic -r 8 -w 8
         """);
 
 // Referencing the resource injects ConnectionStrings__rocketmq into the service. The service also
