@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>Sample.RocketMQ.Service</RootNamespace>
+    <AssemblyName>Sample.RocketMQ.Service</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>false</EnableAotAnalyzer>
+    <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The service consumes the client integration exactly as a user would. -->
+    <ProjectReference Include="..\..\..\src\RocketMQ\Lolitacoding.Aspire.RocketMQ\Lolitacoding.Aspire.RocketMQ.csproj" />
+  </ItemGroup>
+
+</Project>

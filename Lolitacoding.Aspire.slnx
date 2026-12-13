@@ -3,11 +3,23 @@
     <Project Path="src/Nacos/Lolitacoding.Aspire.Hosting.Nacos/Lolitacoding.Aspire.Hosting.Nacos.csproj" />
     <Project Path="src/Nacos/Lolitacoding.Aspire.Nacos/Lolitacoding.Aspire.Nacos.csproj" />
   </Folder>
+  <Folder Name="/src/RocketMQ/">
+    <Project Path="src/RocketMQ/Lolitacoding.Aspire.Hosting.RocketMQ/Lolitacoding.Aspire.Hosting.RocketMQ.csproj" />
+    <Project Path="src/RocketMQ/Lolitacoding.Aspire.RocketMQ/Lolitacoding.Aspire.RocketMQ.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Lolitacoding.Aspire.Nacos.Tests/Lolitacoding.Aspire.Nacos.Tests.csproj" />
+    <Project Path="tests/Lolitacoding.Aspire.RocketMQ.Tests/Lolitacoding.Aspire.RocketMQ.Tests.csproj" />
+    <Project Path="tests/Lolitacoding.Aspire.RocketMQ.IntegrationTests/Lolitacoding.Aspire.RocketMQ.IntegrationTests.csproj" />
+    <Project Path="tests/Lolitacoding.Aspire.RocketMQ.Tests.AppHost/Lolitacoding.Aspire.RocketMQ.Tests.AppHost.csproj" />
+    <Project Path="tests/Lolitacoding.Aspire.RocketMQ.Tests.Service/Lolitacoding.Aspire.RocketMQ.Tests.Service.csproj" />
   </Folder>
   <Folder Name="/samples/Nacos/">
     <Project Path="samples/Nacos/Sample.Nacos.AppHost/Sample.Nacos.AppHost.csproj" />
     <Project Path="samples/Nacos/Sample.Nacos.Service/Sample.Nacos.Service.csproj" />
+  </Folder>
+  <Folder Name="/samples/RocketMQ/">
+    <Project Path="samples/RocketMQ/Sample.RocketMQ.AppHost/Sample.RocketMQ.AppHost.csproj" />
+    <Project Path="samples/RocketMQ/Sample.RocketMQ.Service/Sample.RocketMQ.Service.csproj" />
   </Folder>
 </Solution>

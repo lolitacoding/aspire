@@ -3,13 +3,15 @@
 [.NET Aspire](https://learn.microsoft.com/dotnet/aspire/) integrations maintained by Lolitacoding.
 Each integration lives in its own folder, ships one or more packages, and has its own guide.
 
-This repository targets **.NET 11** and **Aspire 17**.
+This repository targets **.NET 11** and **Aspire 17**. Package versions follow the Aspire release the
+integrations are built and tested against, so every package here shares one version number.
 
 ## Integrations
 
 | Integration | Packages | Guide |
 | --- | --- | --- |
 | Nacos | `Lolitacoding.Aspire.Hosting.Nacos`<br>`Lolitacoding.Aspire.Nacos` | [docs/nacos.md](docs/nacos.md) |
+| Apache RocketMQ | `Lolitacoding.Aspire.Hosting.RocketMQ`<br>`Lolitacoding.Aspire.RocketMQ` | [docs/rocketmq.md](docs/rocketmq.md) |
 
 ## Nacos in one minute
 
@@ -49,12 +51,54 @@ builder.AddNacosClient(configure: options => options.Optional = true);
 See [docs/nacos.md](docs/nacos.md) for ports, persistence, authentication and how the client derives
 the gRPC port offset from the values the hosting resource injects.
 
+## RocketMQ in one minute
+
+```bash
+# In the AppHost project.
+dotnet add package Lolitacoding.Aspire.Hosting.RocketMQ
+
+# In each service project.
+dotnet add package Lolitacoding.Aspire.RocketMQ
+```
+
+AppHost:
+
+```csharp
+using Lolitacoding.Aspire.Hosting.RocketMQ;
+
+IResourceBuilder<RocketMQResource> rocketmq = builder.AddRocketMQ("rocketmq")
+    .WithProxy()          // the official .NET client speaks gRPC to the Proxy
+    .WithDashboard()
+    .WithDataVolume();
+
+builder.AddDotnetProject("my-api", "../MyApi/MyApi.csproj")
+    .WithReference(rocketmq)
+    .WaitFor(rocketmq);
+```
+
+RocketMQ's gRPC clients do not auto-create topics, so create the topics the application uses with a
+one-shot `mqadmin updateTopic` container; [docs/rocketmq.md](docs/rocketmq.md#topics) shows the
+container the sample AppHost uses.
+
+Service:
+
+```csharp
+using Lolitacoding.Aspire.RocketMQ;
+
+builder.AddRocketMQClient("rocketmq");
+```
+
+See [docs/rocketmq.md](docs/rocketmq.md) for the resource model, connection string, client factory,
+settings and the gRPC-only limitation of the official client.
+
 ## Repository layout
 
 ```text
 ├─ src/Nacos/                 # the Nacos integration packages
-├─ tests/                     # unit tests
+├─ src/RocketMQ/              # the RocketMQ integration packages
+├─ tests/                     # unit and container-based integration tests
 ├─ samples/Nacos/             # runnable AppHost and service
+├─ samples/RocketMQ/          # runnable AppHost and service
 ├─ docs/                      # integration guides and release notes
 └─ .github/workflows/         # CI and OIDC publishing
 ```
@@ -65,14 +109,22 @@ the gRPC port offset from the values the hosting resource injects.
 dotnet restore Lolitacoding.Aspire.slnx
 dotnet build Lolitacoding.Aspire.slnx -c Release
 dotnet test tests/Lolitacoding.Aspire.Nacos.Tests/Lolitacoding.Aspire.Nacos.Tests.csproj -c Release --no-build
+dotnet test tests/Lolitacoding.Aspire.RocketMQ.Tests/Lolitacoding.Aspire.RocketMQ.Tests.csproj -c Release --no-build
 dotnet pack Lolitacoding.Aspire.slnx -c Release -o artifacts
 ```
 
-The unit tests do not need a container runtime. To try the integration end to end, run the sample
-AppHost with Docker running:
+The unit tests do not need a container runtime. The RocketMQ end-to-end tests do; they skip
+themselves when Docker or Podman is not reachable:
+
+```bash
+dotnet test tests/Lolitacoding.Aspire.RocketMQ.IntegrationTests/Lolitacoding.Aspire.RocketMQ.IntegrationTests.csproj -c Release
+```
+
+To try an integration end to end, run one of the sample AppHosts with Docker running:
 
 ```bash
 dotnet run --project samples/Nacos/Sample.Nacos.AppHost
+dotnet run --project samples/RocketMQ/Sample.RocketMQ.AppHost
 ```
 
 ## Related repositories

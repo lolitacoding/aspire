@@ -6,6 +6,7 @@ on:
     tags: ['v*']
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 # Every job only reads the repository; the publish job widens this for the OIDC token.
 permissions:
@@ -30,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # MinVer needs the full history and tags to compute the version.
+          # Full history keeps SourceLink commit links and release tags intact.
           fetch-depth: 0
 
       - name: Set up .NET
@@ -46,11 +47,18 @@ jobs:
       - name: Build (Release, warnings as errors)
         run: dotnet build Lolitacoding.Aspire.slnx -c Release --no-restore
 
-      - name: Unit tests
+      - name: Nacos unit tests
         run: >
           dotnet test tests/Lolitacoding.Aspire.Nacos.Tests/Lolitacoding.Aspire.Nacos.Tests.csproj
           -c Release --no-build
-          --report-xunit-trx --report-xunit-trx-filename unit-tests.trx
+          --report-xunit-trx --report-xunit-trx-filename nacos-unit-tests.trx
+          --results-directory ./TestResults
+
+      - name: RocketMQ unit tests
+        run: >
+          dotnet test tests/Lolitacoding.Aspire.RocketMQ.Tests/Lolitacoding.Aspire.RocketMQ.Tests.csproj
+          -c Release --no-build
+          --report-xunit-trx --report-xunit-trx-filename rocketmq-unit-tests.trx
           --results-directory ./TestResults
 
       - name: Upload test results
@@ -92,6 +100,8 @@ jobs:
           expected=(
             Lolitacoding.Aspire.Hosting.Nacos
             Lolitacoding.Aspire.Nacos
+            Lolitacoding.Aspire.Hosting.RocketMQ
+            Lolitacoding.Aspire.RocketMQ
           )
           count_pkg=$(find ./artifacts -maxdepth 1 -name '*.nupkg' | wc -l)
           count_sym=$(find ./artifacts -maxdepth 1 -name '*.snupkg' | wc -l)
@@ -123,11 +133,41 @@ jobs:
           name: nuget-packages
           path: ./artifacts/*
 
+  integration:
+    name: RocketMQ container integration tests
+    runs-on: ubuntu-latest
+    needs: build
+    # Pulling and starting the RocketMQ images is slow, so pull requests skip this job; pushes to
+    # main and release tags still exercise the end-to-end path.
+    if: github.event_name != 'pull_request'
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: Directory.Packages.props
+
+      - name: Build
+        run: dotnet build Lolitacoding.Aspire.slnx -c Release
+
+      - name: Integration tests
+        # The tests skip themselves when no container runtime is reachable.
+        run: >
+          dotnet test tests/Lolitacoding.Aspire.RocketMQ.IntegrationTests/Lolitacoding.Aspire.RocketMQ.IntegrationTests.csproj
+          -c Release --no-build
+
   publish:
     name: Publish to NuGet
     runs-on: ubuntu-latest
-    # A tag publishes, but only once the package gate has passed and the feed is switched on.
-    needs: [pack]
+    # A tag publishes, but only once the package and integration gates have passed and the feed is
+    # switched on.
+    needs: [pack, integration]
     if: startsWith(github.ref, 'refs/tags/v') && vars.NUGET_PUBLISH_ENABLED == 'true'
     permissions:
       id-token: write

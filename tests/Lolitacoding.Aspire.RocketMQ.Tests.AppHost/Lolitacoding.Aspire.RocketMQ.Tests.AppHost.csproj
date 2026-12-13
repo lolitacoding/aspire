@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsAspireHost>true</IsAspireHost>
+    <IsAotCompatible>false</IsAotCompatible>
+    <NoWarn>$(NoWarn);ASPIRE010</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Aspire 17 hosts are plain Microsoft.NET.Sdk projects; the AppHost and project-orchestration
+         packages are referenced explicitly instead of importing Aspire.AppHost.Sdk. -->
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The hosting integration is a library, not an orchestrated resource. -->
+    <ProjectReference Include="..\..\src\RocketMQ\Lolitacoding.Aspire.Hosting.RocketMQ\Lolitacoding.Aspire.Hosting.RocketMQ.csproj" IsAspireProjectResource="false" />
+  </ItemGroup>
+
+</Project>

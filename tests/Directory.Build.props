@@ -1,0 +1,17 @@
+<Project>
+
+  <!-- Pick up the repository-wide settings first; MSBuild only imports the nearest Directory.Build.props. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!--
+    Everything under tests/ is a test or the AppHost/service it runs against. None of it is a
+    package, so exclude the whole folder from packing once instead of repeating <IsPackable>.
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EnablePublicApiAnalyzers>false</EnablePublicApiAnalyzers>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+</Project>

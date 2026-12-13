@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Lolitacoding.Aspire.RocketMQ.IntegrationTests</RootNamespace>
+    <AssemblyName>Lolitacoding.Aspire.RocketMQ.IntegrationTests</AssemblyName>
+    <!-- xUnit v3 tests are executable assemblies. -->
+    <OutputType>Exe</OutputType>
+    <IsAotCompatible>false</IsAotCompatible>
+    <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>false</EnableAotAnalyzer>
+    <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
+    <!-- xUnit v3 runs on Microsoft.Testing.Platform. -->
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.Testing" />
+    <PackageReference Include="RocketMQ.Client" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Lolitacoding.Aspire.RocketMQ.Tests.AppHost\Lolitacoding.Aspire.RocketMQ.Tests.AppHost.csproj" />
+  </ItemGroup>
+
+</Project>

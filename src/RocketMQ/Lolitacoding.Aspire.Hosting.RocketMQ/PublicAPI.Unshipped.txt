@@ -1,0 +1,49 @@
+#nullable enable
+Aspire.Hosting.RocketMQBuilderExtensions
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQBrokerResource.FastPort = 10909 -> int
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQBrokerResource.HaPort = 10912 -> int
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQBrokerResource.Port = 10911 -> int
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQBrokerResource.StoreMountPath = "/home/rocketmq/store" -> string!
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQContainerImageTags.DashboardImage = "apacherocketmq/rocketmq-dashboard" -> string!
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQContainerImageTags.DashboardRegistry = "docker.io" -> string!
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQContainerImageTags.DashboardTag = "latest" -> string!
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQContainerImageTags.Image = "apache/rocketmq" -> string!
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQContainerImageTags.Registry = "docker.io" -> string!
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQContainerImageTags.Tag = "5.5.0" -> string!
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQDashboardResource.HttpEndpointName = "http" -> string!
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQDashboardResource.JavaOptionsEnvironmentVariable = "JAVA_OPTS" -> string!
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQDashboardResource.Port = 8082 -> int
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQNameServerResource.AddressEnvironmentVariable = "NAMESRV_ADDR" -> string!
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQNameServerResource.EndpointName = "nameserver" -> string!
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQNameServerResource.Port = 9876 -> int
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQProxyResource.EndpointName = "proxy" -> string!
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQProxyResource.GrpcPort = 8081 -> int
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQProxyResource.RemotingPort = 8080 -> int
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQBrokerResource
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQBrokerResource.Parent.get -> Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource!
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQBrokerResource.RocketMQBrokerResource(string! name, Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource! parent) -> void
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQContainerImageTags
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQDashboardResource
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQDashboardResource.Parent.get -> Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource!
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQDashboardResource.RocketMQDashboardResource(string! name, Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource! parent) -> void
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQNameServerResource
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQNameServerResource.NameServerEndpoint.get -> Aspire.Hosting.ApplicationModel.EndpointReference!
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQNameServerResource.Parent.get -> Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource!
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQNameServerResource.RocketMQNameServerResource(string! name, Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource! parent) -> void
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQProxyResource
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQProxyResource.Parent.get -> Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource!
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQProxyResource.ProxyEndpoint.get -> Aspire.Hosting.ApplicationModel.EndpointReference!
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQProxyResource.RocketMQProxyResource(string! name, Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource! parent) -> void
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource.Broker.get -> Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQBrokerResource?
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource.ConnectionStringExpression.get -> Aspire.Hosting.ApplicationModel.ReferenceExpression!
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource.Dashboard.get -> Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQDashboardResource?
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource.NameServer.get -> Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQNameServerResource?
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource.Proxy.get -> Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQProxyResource?
+Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource.RocketMQResource(string! name) -> void
+static Aspire.Hosting.RocketMQBuilderExtensions.AddRocketMQ(this Aspire.Hosting.IDistributedApplicationBuilder! builder, string! name, int? nameServerPort = null, System.Action<Aspire.Hosting.ApplicationModel.IResourceBuilder<Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQNameServerResource!>!>? configureNameServer = null, System.Action<Aspire.Hosting.ApplicationModel.IResourceBuilder<Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQBrokerResource!>!>? configureBroker = null) -> Aspire.Hosting.ApplicationModel.IResourceBuilder<Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource!>!
+static Aspire.Hosting.RocketMQBuilderExtensions.WithDashboard(this Aspire.Hosting.ApplicationModel.IResourceBuilder<Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource!>! builder, int? port = null, System.Action<Aspire.Hosting.ApplicationModel.IResourceBuilder<Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQDashboardResource!>!>? configureContainer = null) -> Aspire.Hosting.ApplicationModel.IResourceBuilder<Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource!>!
+static Aspire.Hosting.RocketMQBuilderExtensions.WithDataBindMount(this Aspire.Hosting.ApplicationModel.IResourceBuilder<Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource!>! builder, string! source, bool isReadOnly = false) -> Aspire.Hosting.ApplicationModel.IResourceBuilder<Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource!>!
+static Aspire.Hosting.RocketMQBuilderExtensions.WithDataVolume(this Aspire.Hosting.ApplicationModel.IResourceBuilder<Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource!>! builder, string? name = null, bool isReadOnly = false) -> Aspire.Hosting.ApplicationModel.IResourceBuilder<Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource!>!
+static Aspire.Hosting.RocketMQBuilderExtensions.WithImageTag(this Aspire.Hosting.ApplicationModel.IResourceBuilder<Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource!>! builder, string! tag) -> Aspire.Hosting.ApplicationModel.IResourceBuilder<Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource!>!
+static Aspire.Hosting.RocketMQBuilderExtensions.WithProxy(this Aspire.Hosting.ApplicationModel.IResourceBuilder<Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource!>! builder, int? port = null, System.Action<Aspire.Hosting.ApplicationModel.IResourceBuilder<Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQProxyResource!>!>? configureContainer = null) -> Aspire.Hosting.ApplicationModel.IResourceBuilder<Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQResource!>!

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Lolitacoding.Aspire.Hosting.RocketMQ</RootNamespace>
+    <AssemblyName>Lolitacoding.Aspire.Hosting.RocketMQ</AssemblyName>
+    <PackageId>Lolitacoding.Aspire.Hosting.RocketMQ</PackageId>
+    <Title>Aspire Hosting Integration for Apache RocketMQ</Title>
+    <Description>Aspire hosting integration for Apache RocketMQ 5.x: run the official NameServer, Broker and optional gRPC Proxy containers from an AppHost and inject a connection string.</Description>
+    <PackageTags>aspire;integration;rocketmq;hosting;messaging;queue;eventstreaming;broker</PackageTags>
+    <!-- The Aspire application model is reflection-heavy and is not modelled for trimming or AOT. -->
+    <IsAotCompatible>false</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The health check and the container address helpers are internal; the test project asserts them directly. -->
+    <InternalsVisibleTo Include="Lolitacoding.Aspire.RocketMQ.Tests" />
+  </ItemGroup>
+
+</Project>
