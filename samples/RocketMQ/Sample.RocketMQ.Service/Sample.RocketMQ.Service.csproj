@@ -12,7 +12,7 @@
 
   <ItemGroup>
     <!-- The service consumes the client integration exactly as a user would. -->
-    <ProjectReference Include="..\..\..\src\RocketMQ\Lolitacoding.Aspire.RocketMQ\Lolitacoding.Aspire.RocketMQ.csproj" />
+    <ProjectReference Include="..\..\..\src\Lolitacoding.Aspire.RocketMQ\Lolitacoding.Aspire.RocketMQ.csproj" />
   </ItemGroup>
 
 </Project>

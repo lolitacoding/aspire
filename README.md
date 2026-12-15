@@ -1,7 +1,7 @@
 # Lolitacoding Aspire integrations
 
 [.NET Aspire](https://learn.microsoft.com/dotnet/aspire/) integrations maintained by Lolitacoding.
-Each integration lives in its own folder, ships one or more packages, and has its own guide.
+Each package lives in its own folder under `src/`, and each integration has its own guide.
 
 This repository targets **.NET 11** and **Aspire 17**. Package versions follow the Aspire release the
 integrations are built and tested against, so every package here shares one version number.
@@ -10,8 +10,8 @@ integrations are built and tested against, so every package here shares one vers
 
 | Integration | Packages | Guide |
 | --- | --- | --- |
-| Nacos | `Lolitacoding.Aspire.Hosting.Nacos`<br>`Lolitacoding.Aspire.Nacos` | [docs/nacos.md](docs/nacos.md) |
-| Apache RocketMQ | `Lolitacoding.Aspire.Hosting.RocketMQ`<br>`Lolitacoding.Aspire.RocketMQ` | [docs/rocketmq.md](docs/rocketmq.md) |
+| Nacos | [`Lolitacoding.Aspire.Hosting.Nacos`](src/Lolitacoding.Aspire.Hosting.Nacos/README.md)<br>[`Lolitacoding.Aspire.Nacos`](src/Lolitacoding.Aspire.Nacos/README.md) | [docs/nacos.md](docs/nacos.md) |
+| Apache RocketMQ | [`Lolitacoding.Aspire.Hosting.RocketMQ`](src/Lolitacoding.Aspire.Hosting.RocketMQ/README.md)<br>[`Lolitacoding.Aspire.RocketMQ`](src/Lolitacoding.Aspire.RocketMQ/README.md) | [docs/rocketmq.md](docs/rocketmq.md) |
 
 ## Nacos in one minute
 
@@ -94,13 +94,12 @@ settings and the gRPC-only limitation of the official client.
 ## Repository layout
 
 ```text
-├─ src/Nacos/                 # the Nacos integration packages
-├─ src/RocketMQ/              # the RocketMQ integration packages
-├─ tests/                     # unit and container-based integration tests
-├─ samples/Nacos/             # runnable AppHost and service
-├─ samples/RocketMQ/          # runnable AppHost and service
-├─ docs/                      # integration guides and release notes
-└─ .github/workflows/         # CI and OIDC publishing
+├─ src/                     # the integration packages, one project per folder
+├─ tests/                   # unit and container-based integration tests
+├─ samples/Nacos/           # runnable AppHost and service
+├─ samples/RocketMQ/        # runnable AppHost and service
+├─ docs/                    # integration guides and release notes
+└─ .github/workflows/       # CI and OIDC publishing
 ```
 
 ## Building and testing

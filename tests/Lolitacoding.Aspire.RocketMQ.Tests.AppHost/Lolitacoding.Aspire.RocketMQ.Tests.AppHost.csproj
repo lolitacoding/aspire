@@ -16,7 +16,7 @@
 
   <ItemGroup>
     <!-- The hosting integration is a library, not an orchestrated resource. -->
-    <ProjectReference Include="..\..\src\RocketMQ\Lolitacoding.Aspire.Hosting.RocketMQ\Lolitacoding.Aspire.Hosting.RocketMQ.csproj" IsAspireProjectResource="false" />
+    <ProjectReference Include="..\..\src\Lolitacoding.Aspire.Hosting.RocketMQ\Lolitacoding.Aspire.Hosting.RocketMQ.csproj" IsAspireProjectResource="false" />
   </ItemGroup>
 
 </Project>

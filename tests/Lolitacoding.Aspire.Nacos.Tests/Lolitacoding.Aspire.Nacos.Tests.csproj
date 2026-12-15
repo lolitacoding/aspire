@@ -16,8 +16,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Nacos\Lolitacoding.Aspire.Hosting.Nacos\Lolitacoding.Aspire.Hosting.Nacos.csproj" />
-    <ProjectReference Include="..\..\src\Nacos\Lolitacoding.Aspire.Nacos\Lolitacoding.Aspire.Nacos.csproj" />
+    <ProjectReference Include="..\..\src\Lolitacoding.Aspire.Hosting.Nacos\Lolitacoding.Aspire.Hosting.Nacos.csproj" />
+    <ProjectReference Include="..\..\src\Lolitacoding.Aspire.Nacos\Lolitacoding.Aspire.Nacos.csproj" />
   </ItemGroup>
 
   <ItemGroup>

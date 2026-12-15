@@ -17,7 +17,7 @@
     <PackageReference Include="Lolitacoding.Nacos.Extensions.DependencyInjection" />
     <PackageReference Include="Lolitacoding.Nacos.Extensions.Configuration" />
     <PackageReference Include="Lolitacoding.Nacos.AspNetCore" />
-    <ProjectReference Include="..\..\..\src\Nacos\Lolitacoding.Aspire.Nacos\Lolitacoding.Aspire.Nacos.csproj" />
+    <ProjectReference Include="..\..\..\src\Lolitacoding.Aspire.Nacos\Lolitacoding.Aspire.Nacos.csproj" />
   </ItemGroup>
 
 </Project>

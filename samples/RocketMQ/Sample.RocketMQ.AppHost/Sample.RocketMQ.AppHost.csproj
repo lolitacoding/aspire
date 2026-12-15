@@ -17,7 +17,7 @@
   <ItemGroup>
     <!-- The library is not an orchestrated resource, so it is a plain compile reference. The
          service project is added with AddDotnetProject in Program.cs. -->
-    <ProjectReference Include="..\..\..\src\RocketMQ\Lolitacoding.Aspire.Hosting.RocketMQ\Lolitacoding.Aspire.Hosting.RocketMQ.csproj" IsAspireProjectResource="false" />
+    <ProjectReference Include="..\..\..\src\Lolitacoding.Aspire.Hosting.RocketMQ\Lolitacoding.Aspire.Hosting.RocketMQ.csproj" IsAspireProjectResource="false" />
   </ItemGroup>
 
 </Project>

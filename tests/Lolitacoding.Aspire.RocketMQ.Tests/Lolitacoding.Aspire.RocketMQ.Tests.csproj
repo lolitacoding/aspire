@@ -15,8 +15,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\RocketMQ\Lolitacoding.Aspire.Hosting.RocketMQ\Lolitacoding.Aspire.Hosting.RocketMQ.csproj" />
-    <ProjectReference Include="..\..\src\RocketMQ\Lolitacoding.Aspire.RocketMQ\Lolitacoding.Aspire.RocketMQ.csproj" />
+    <ProjectReference Include="..\..\src\Lolitacoding.Aspire.Hosting.RocketMQ\Lolitacoding.Aspire.Hosting.RocketMQ.csproj" />
+    <ProjectReference Include="..\..\src\Lolitacoding.Aspire.RocketMQ\Lolitacoding.Aspire.RocketMQ.csproj" />
   </ItemGroup>
 
   <ItemGroup>

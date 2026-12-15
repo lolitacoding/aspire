@@ -1,11 +1,9 @@
 <Solution>
-  <Folder Name="/src/Nacos/">
-    <Project Path="src/Nacos/Lolitacoding.Aspire.Hosting.Nacos/Lolitacoding.Aspire.Hosting.Nacos.csproj" />
-    <Project Path="src/Nacos/Lolitacoding.Aspire.Nacos/Lolitacoding.Aspire.Nacos.csproj" />
-  </Folder>
-  <Folder Name="/src/RocketMQ/">
-    <Project Path="src/RocketMQ/Lolitacoding.Aspire.Hosting.RocketMQ/Lolitacoding.Aspire.Hosting.RocketMQ.csproj" />
-    <Project Path="src/RocketMQ/Lolitacoding.Aspire.RocketMQ/Lolitacoding.Aspire.RocketMQ.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/Lolitacoding.Aspire.Hosting.Nacos/Lolitacoding.Aspire.Hosting.Nacos.csproj" />
+    <Project Path="src/Lolitacoding.Aspire.Nacos/Lolitacoding.Aspire.Nacos.csproj" />
+    <Project Path="src/Lolitacoding.Aspire.Hosting.RocketMQ/Lolitacoding.Aspire.Hosting.RocketMQ.csproj" />
+    <Project Path="src/Lolitacoding.Aspire.RocketMQ/Lolitacoding.Aspire.RocketMQ.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Lolitacoding.Aspire.Nacos.Tests/Lolitacoding.Aspire.Nacos.Tests.csproj" />

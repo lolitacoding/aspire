@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\RocketMQ\Lolitacoding.Aspire.RocketMQ\Lolitacoding.Aspire.RocketMQ.csproj" />
+    <ProjectReference Include="..\..\src\Lolitacoding.Aspire.RocketMQ\Lolitacoding.Aspire.RocketMQ.csproj" />
   </ItemGroup>
 
 </Project>
