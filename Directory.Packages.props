@@ -22,10 +22,10 @@
   <ItemGroup Label="Lolitacoding Nacos packages">
     <!-- The client integration consumes the published core package. Bump these together with a
          core release, then run the unit tests before tagging this repository. -->
-    <PackageVersion Include="Lolitacoding.Nacos" Version="0.1.0-preview.1" />
-    <PackageVersion Include="Lolitacoding.Nacos.Extensions.DependencyInjection" Version="0.1.0-preview.1" />
-    <PackageVersion Include="Lolitacoding.Nacos.Extensions.Configuration" Version="0.1.0-preview.1" />
-    <PackageVersion Include="Lolitacoding.Nacos.AspNetCore" Version="0.1.0-preview.1" />
+    <PackageVersion Include="Lolitacoding.Nacos" Version="0.1.0" />
+    <PackageVersion Include="Lolitacoding.Nacos.Extensions.DependencyInjection" Version="0.1.0" />
+    <PackageVersion Include="Lolitacoding.Nacos.Extensions.Configuration" Version="0.1.0" />
+    <PackageVersion Include="Lolitacoding.Nacos.AspNetCore" Version="0.1.0" />
   </ItemGroup>
 
   <ItemGroup Label="RocketMQ">
@@ -51,6 +51,8 @@
          some of those releases as vulnerable (GHSA-qhrr-8q5h-9q3h). Aspire 17 requires 2.5.307
          or later, so the pin tracks that floor. -->
     <PackageVersion Include="MessagePack" Version="2.5.307" />
+    <!-- Aspire.Hosting resolves YamlDotNet 18.1.0. GHSA-r5w3-c3gf-w53h is fixed in 18.1.2. -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
 </Project>

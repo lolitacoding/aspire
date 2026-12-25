@@ -43,12 +43,12 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
 
-    <!-- Package versions follow the Aspire release the integrations are built and tested
-         against. Both values come from one property, so a release cannot drift from the
-         Aspire version it targets. Update AspireVersion (and the package versions that use
-         it) when moving to a new Aspire release. -->
+    <!-- Increment PackageRevision for integration updates on the same Aspire release.
+         Reset it to 0 when updating AspireVersion to use the three-part version. -->
     <AspireVersion>17.0.1</AspireVersion>
+    <PackageRevision>1</PackageRevision>
     <Version>$(AspireVersion)</Version>
+    <Version Condition="'$(PackageRevision)' != '0'">$(AspireVersion).$(PackageRevision)</Version>
   </PropertyGroup>
 
   <!-- Tests and samples: never packed, never documented, no public-API baseline. -->

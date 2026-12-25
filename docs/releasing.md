@@ -1,20 +1,16 @@
 # Releasing
 
-This repository publishes every integration package from one tag. The package version follows the
-Aspire release the integrations are built and tested against: `Directory.Build.props` sets
-`AspireVersion` and uses it as `Version`, so a release cannot drift from the Aspire version it
-targets. The current version is **17.0.1**.
+This repository publishes all Nacos and RocketMQ integration packages from one tag.
+The current package version is **17.0.1.1**, targeting **Aspire 17.0.1**.
 
 ## Versioning
 
-* Tags use the `v` prefix: `v17.0.1`.
-* `AspireVersion` and `Version` are the same property value in `Directory.Build.props`.
-* The single version applies to every package currently in the repository (Nacos and RocketMQ).
-* The Nacos packages have `0.1.0-preview.1` on nuget.org; `17.0.1` is newer, so the jump is a
-  normal upgrade for consumers.
-* When moving to a new Aspire release, update `AspireVersion`, the `Aspire.*` versions in
-  `Directory.Packages.props`, and the `Microsoft.Extensions.*` pins in the same change. The package
-  version changes with `AspireVersion`, so the repository never needs a separate release number.
+* `Directory.Build.props` derives `Version` from `AspireVersion` and `PackageRevision`.
+* For an update targeting the same Aspire release, increment `PackageRevision`. Revision `1`
+  on Aspire `17.0.1` produces package version `17.0.1.1` and tag `v17.0.1.1`.
+* When moving to a new Aspire release, reset `PackageRevision` to `0` to use the three-part
+  Aspire version. Update `AspireVersion`, the `Aspire.*` versions in `Directory.Packages.props`,
+  and the `Microsoft.Extensions.*` pins in the same change.
 
 ## Gates
 
@@ -49,7 +45,7 @@ The repository needs the secret `NUGET_USER` (the nuget.org profile name) and th
 
 1. Confirm `NUGET_PUBLISH_ENABLED` is `true` and `NUGET_USER` exists.
 2. Run the gates above locally, or let CI run them on `main`.
-3. Create and push `v17.0.1`.
+3. Create and push the tag matching the package version, prefixed with `v`.
 4. Wait for `build`, `pack`, `integration-tests` and `publish` to pass.
 5. Verify the four package pages and their symbol packages on nuget.org.
 6. Create a GitHub release from the tag.
