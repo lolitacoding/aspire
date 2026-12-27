@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    tags: ['v*', 'nacos-v*', 'rocketmq-v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -168,7 +168,7 @@ jobs:
     # A tag publishes, but only once the package and integration gates have passed and the feed is
     # switched on.
     needs: [pack, integration]
-    if: startsWith(github.ref, 'refs/tags/v') && vars.NUGET_PUBLISH_ENABLED == 'true'
+    if: github.event_name == 'push' && github.ref_type == 'tag' && vars.NUGET_PUBLISH_ENABLED == 'true'
     permissions:
       id-token: write
       contents: read
@@ -181,6 +181,28 @@ jobs:
           name: nuget-packages
           path: ./artifacts
 
+      - name: Select packages matching the release tag
+        shell: bash
+        run: |
+          case "$GITHUB_REF_NAME" in
+            nacos-v*) components=(Nacos) ;;
+            rocketmq-v*) components=(RocketMQ) ;;
+            v*) components=(Nacos RocketMQ) ;;
+            *) exit 1 ;;
+          esac
+          version=${GITHUB_REF_NAME#*v}
+          if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "Invalid release version: $version" >&2
+            exit 1
+          fi
+
+          mkdir release
+          for component in "${components[@]}"; do
+            for package in "Lolitacoding.Aspire.$component" "Lolitacoding.Aspire.Hosting.$component"; do
+              cp "artifacts/$package.$version.nupkg" "artifacts/$package.$version.snupkg" release/
+            done
+          done
+
       - name: Sign in to nuget.org
         # Trusted publishing: the GitHub OIDC token is exchanged for a nuget.org key that is valid
         # for one hour, so no long-lived key is stored. It is requested here, immediately before
@@ -192,7 +214,7 @@ jobs:
 
       - name: Push to NuGet.org
         run: >
-          dotnet nuget push ./artifacts/*.nupkg
+          dotnet nuget push ./release/*.nupkg
           --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
           --source https://api.nuget.org/v3/index.json
           --skip-duplicate

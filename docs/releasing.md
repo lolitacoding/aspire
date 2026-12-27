@@ -1,16 +1,25 @@
 # Releasing
 
-This repository publishes all Nacos and RocketMQ integration packages from one tag.
-The current package version is **17.0.1.1**, targeting **Aspire 17.0.1**.
+Each integration's hosting and client packages share a revision. A tag selects which packages
+to publish after CI builds and tests the full solution.
 
 ## Versioning
 
 * `Directory.Build.props` derives `Version` from `AspireVersion` and `PackageRevision`.
-* For an update targeting the same Aspire release, increment `PackageRevision`. Revision `1`
-  on Aspire `17.0.1` produces package version `17.0.1.1` and tag `v17.0.1.1`.
-* When moving to a new Aspire release, reset `PackageRevision` to `0` to use the three-part
+* For an update targeting the same Aspire release, increment the component's `PackageRevision`.
+  For example, revision `1` on Aspire `17.0.1` produces package version `17.0.1.1`.
+* When moving to a new Aspire release, reset all revisions to `0` to use the three-part
   Aspire version. Update `AspireVersion`, the `Aspire.*` versions in `Directory.Packages.props`,
   and the `Microsoft.Extensions.*` pins in the same change.
+
+| Example tag | Packages to publish |
+| --- | --- |
+| `nacos-v17.0.1.1` | Nacos hosting and client |
+| `rocketmq-v17.0.1.1` | RocketMQ hosting and client |
+| `v17.0.2` | All integrations at the same version |
+
+The publish job checks that every selected package and symbol package matches the tag version
+before signing in to NuGet.
 
 ## Gates
 
@@ -45,7 +54,7 @@ The repository needs the secret `NUGET_USER` (the nuget.org profile name) and th
 
 1. Confirm `NUGET_PUBLISH_ENABLED` is `true` and `NUGET_USER` exists.
 2. Run the gates above locally, or let CI run them on `main`.
-3. Create and push the tag matching the package version, prefixed with `v`.
-4. Wait for `build`, `pack`, `integration-tests` and `publish` to pass.
-5. Verify the four package pages and their symbol packages on nuget.org.
+3. Create and push the tag matching the component and package version.
+4. Wait for `build`, `pack`, `integration` and `publish` to pass.
+5. Verify the selected package pages and their symbol packages on nuget.org.
 6. Create a GitHub release from the tag.

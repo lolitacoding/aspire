@@ -3,8 +3,8 @@
 [.NET Aspire](https://learn.microsoft.com/dotnet/aspire/) integrations maintained by Lolitacoding.
 Each package lives in its own folder under `src/`, and each integration has its own guide.
 
-This repository targets **.NET 11** and **Aspire 17**. Package versions follow the Aspire release the
-integrations are built and tested against, so every package here shares one version number.
+This repository targets **.NET 11** and **Aspire 17**. Each integration's hosting and client packages
+share a version based on the Aspire release, with an optional fourth number for integration updates.
 
 ## Integrations
 

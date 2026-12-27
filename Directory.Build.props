@@ -43,10 +43,12 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
 
-    <!-- Increment PackageRevision for integration updates on the same Aspire release.
-         Reset it to 0 when updating AspireVersion to use the three-part version. -->
+    <!-- Each integration shares a revision across its hosting and client packages.
+         Reset both revisions to 0 when updating AspireVersion. -->
     <AspireVersion>17.0.1</AspireVersion>
-    <PackageRevision>1</PackageRevision>
+    <PackageRevision>0</PackageRevision>
+    <PackageRevision Condition="$(MSBuildProjectName.EndsWith('.Nacos'))">1</PackageRevision>
+    <PackageRevision Condition="$(MSBuildProjectName.EndsWith('.RocketMQ'))">0</PackageRevision>
     <Version>$(AspireVersion)</Version>
     <Version Condition="'$(PackageRevision)' != '0'">$(AspireVersion).$(PackageRevision)</Version>
   </PropertyGroup>
