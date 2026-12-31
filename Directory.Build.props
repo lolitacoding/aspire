@@ -47,8 +47,8 @@
          Reset both revisions to 0 when updating AspireVersion. -->
     <AspireVersion>17.0.1</AspireVersion>
     <PackageRevision>0</PackageRevision>
-    <PackageRevision Condition="$(MSBuildProjectName.EndsWith('.Nacos'))">1</PackageRevision>
-    <PackageRevision Condition="$(MSBuildProjectName.EndsWith('.RocketMQ'))">0</PackageRevision>
+    <PackageRevision Condition="$(MSBuildProjectName.EndsWith('.Nacos'))">2</PackageRevision>
+    <PackageRevision Condition="$(MSBuildProjectName.EndsWith('.RocketMQ'))">1</PackageRevision>
     <Version>$(AspireVersion)</Version>
     <Version Condition="'$(PackageRevision)' != '0'">$(AspireVersion).$(PackageRevision)</Version>
   </PropertyGroup>

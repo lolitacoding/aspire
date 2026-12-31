@@ -3,6 +3,9 @@
 Aspire client integration for [Nacos](https://nacos.io) 3.x. It registers the Nacos clients from
 the connection string that an [.NET Aspire](https://learn.microsoft.com/dotnet/aspire/) hosting
 resource injects.
+It targets .NET 11 and requires **Lolitacoding.Nacos 0.3.0 or later**. Dependencies declare minimum
+versions without upper bounds. A future release with breaking changes still needs compatibility
+checks before upgrading.
 
 ```shell
 dotnet add package Lolitacoding.Aspire.Nacos
@@ -53,29 +56,62 @@ builder.AddNacosClient(
 `AddNacosClient` registers the shared client and every feature client, enough to read configuration
 and discover services in code:
 
-- `NacosClient`, the shared client that owns the connection.
+- `NacosClient`, the shared client that owns the module connections.
 - `INacosConfigClient`, `INacosNamingClient`, `INacosLockClient` and `INacosAIClient`, each resolving
   to the corresponding client held by the shared `NacosClient`.
-- An `IHostedService` that connects the shared client on startup and disposes it on shutdown.
 
-It does not install Nacos as an `IConfiguration` source or register the instance automatically.
-Add those separately, reusing the same address:
+Modules connect on first use in SDK 0.3.0. DI owns and disposes the shared client. To connect
+particular modules during startup, select them explicitly with the SDK's hosted service:
+
+```csharp
+using Lolitacoding.Nacos;
+using Lolitacoding.Nacos.Extensions.DependencyInjection;
+
+builder.Services.AddNacosHostedService(NacosModules.Config | NacosModules.Naming);
+builder.Services.AddHealthChecks().AddNacosHealthCheck(NacosModules.Naming);
+```
+
+The health check reads local state for the required modules of the DI client. In SDK 0.3.0 these
+DI extensions are supplied by the main `Lolitacoding.Nacos` package under the retained
+`Lolitacoding.Nacos.Extensions.DependencyInjection` namespace. Remove the old standalone DI package
+reference and rebuild consumers when upgrading.
+
+`AddNacosClient` does not install Nacos as an `IConfiguration` source or register the instance
+automatically. Add `Lolitacoding.Nacos.Extensions.Configuration` and `Lolitacoding.Nacos.AspNetCore`,
+version 0.3.0 or later, for those adapters. The configuration source owns a separate Config-only
+client. Its connection settings are under `Client` and do not inherit `AddNacosClient`'s computed
+offset, so configure it from the same injected ports:
 
 ```csharp
 using Lolitacoding.Nacos.AspNetCore;
 using Lolitacoding.Nacos.Extensions.Configuration;
 
 string serverAddress = builder.Configuration.GetConnectionString("nacos")!;
+int? grpcPortOffset =
+    int.TryParse(builder.Configuration["NACOS_PORT"], out int httpPort) &&
+    int.TryParse(builder.Configuration["NACOS_GRPCPORT"], out int grpcPort)
+        ? grpcPort - httpPort
+        : null;
 
 builder.AddNacosClient();
-builder.Configuration.AddNacosConfiguration(options =>
+builder.AddNacosConfiguration(source =>
 {
-    options.ServerAddresses = [serverAddress];
-    options.DataIds = ["my-api.json"];
-    options.Optional = true;
+    source.Client.ServerAddresses = [serverAddress];
+    source.Client.Optional = true;
+    if (grpcPortOffset is int offset)
+    {
+        source.Client.GrpcPortOffset = offset;
+    }
+    source.DataIds = ["my-api.json"];
 });
 builder.Services.AddNacosServiceRegistration(options => options.ServiceName = "my-api");
 ```
+
+This example uses the default resource name, `nacos`; use the matching connection property prefix
+for another name. Without injected ports the source keeps the default offset of `1000`. Both the
+DI client and the configuration source support independently assigned host ports. Automatic
+service registration activates Naming. The configuration source activates its own Config client,
+whose status is independent of a health check on the DI client.
 
 ## Documentation
 

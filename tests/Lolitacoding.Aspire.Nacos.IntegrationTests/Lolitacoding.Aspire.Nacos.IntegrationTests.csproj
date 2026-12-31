@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Lolitacoding.Aspire.Nacos.IntegrationTests</RootNamespace>
+    <AssemblyName>Lolitacoding.Aspire.Nacos.IntegrationTests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <IsAotCompatible>false</IsAotCompatible>
+    <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>false</EnableAotAnalyzer>
+    <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.Testing" />
+    <PackageReference Include="Lolitacoding.Nacos" />
+    <PackageReference Include="xunit.v3" />
+    <ProjectReference Include="..\..\samples\Nacos\Sample.Nacos.AppHost\Sample.Nacos.AppHost.csproj" />
+  </ItemGroup>
+
+</Project>

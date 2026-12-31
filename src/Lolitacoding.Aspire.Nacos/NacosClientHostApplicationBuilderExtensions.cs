@@ -48,6 +48,11 @@ public static class NacosClientHostApplicationBuilderExtensions
     /// string and the published gRPC port have been applied, so it may override any value.
     /// </param>
     /// <returns>The builder, so calls can be chained.</returns>
+    /// <remarks>
+    /// Modules connect on first use. Call
+    /// <see cref="NacosServiceCollectionExtensions.AddNacosHostedService"/> with the required
+    /// <see cref="NacosModules"/> to connect them when the host starts.
+    /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="builder"/> is null.</exception>
     /// <exception cref="InvalidOperationException">
     /// No connection string with the resolved name is configured.

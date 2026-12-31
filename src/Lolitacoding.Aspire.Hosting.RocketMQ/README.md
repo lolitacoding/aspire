@@ -116,13 +116,15 @@ container network.
 ## Image tags and health checks
 
 The server image is pinned to `docker.io/apache/rocketmq:5.5.0`, the newest release that actually
-has a Docker tag. Override it with `WithImageTag`. The Dashboard uses
-`docker.io/apacherocketmq/rocketmq-dashboard:latest` and has its own versioning.
+has a Docker tag. Override it with `WithImageTag`. The Dashboard is pinned to the verified digest in
+`RocketMQContainerImageTags.DashboardSHA`. Its container callback can override the image using
+`WithImageTag` or `WithImageSHA256`.
 
-The integration registers a health check that proves the NameServer accepts TCP connections and,
-when the Proxy is present, that the Proxy completes the HTTP/2 handshake that gRPC requires. Because
-the Proxy starts only after the Broker registered with the NameServer, a Proxy that answers HTTP/2
-also proves that the Broker joined the cluster.
+The integration queries the NameServer's Broker registry and requires the Broker container to be
+running, including deployments without a Proxy. This prevents a listening NameServer or a stale
+registration from marking an unavailable Broker as healthy. When the Proxy is present, the check
+also requires the HTTP/2 handshake that gRPC uses. Broker remoting ports remain private to the
+container network.
 
 ## Documentation
 

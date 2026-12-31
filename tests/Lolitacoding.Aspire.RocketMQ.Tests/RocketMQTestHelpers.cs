@@ -1,5 +1,7 @@
+using System.Buffers.Binary;
 using System.Net;
 using System.Net.Sockets;
+using System.Text;
 using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,7 +37,7 @@ internal static class RocketMQTestHelpers
         return Assert.IsType<RocketMQResource>(resource);
     }
 
-    internal static void AssertImage(IResource resource, string image, string tag)
+    internal static void AssertImage(IResource resource, string image, string? tag)
     {
         var annotation = Assert.Single(resource.Annotations.OfType<ContainerImageAnnotation>());
         Assert.Equal(image, annotation.Image);
@@ -100,9 +102,16 @@ internal static class RocketMQTestHelpers
 
     internal static async Task<HealthCheckResult> RunHealthCheckAsync(
         IDistributedApplicationBuilder builder,
-        string name = "rocketmq")
+        string name = "rocketmq",
+        string? brokerState = "Running")
     {
         await using var serviceProvider = builder.Services.BuildServiceProvider();
+        if (GetRocketMQResource(builder, name).Broker is { } broker && brokerState is not null)
+        {
+            await serviceProvider.GetRequiredService<ResourceNotificationService>()
+                .PublishUpdateAsync(broker, snapshot => snapshot with { State = brokerState });
+        }
+
         var options = serviceProvider.GetRequiredService<IOptions<HealthCheckServiceOptions>>().Value;
         var registration = Assert.Single(options.Registrations, item => item.Name == $"{name}-health");
         var healthCheck = registration.Factory(serviceProvider);
@@ -123,6 +132,97 @@ internal static class RocketMQTestHelpers
     {
         using var listener = CreateListener();
         return GetPort(listener);
+    }
+
+    /// <summary>A NameServer remoting endpoint with a controllable Broker registration response.</summary>
+    internal sealed class NameServerListener : IDisposable
+    {
+        private readonly TcpListener _listener = CreateListener();
+        private readonly Thread _thread;
+        private volatile bool _stopped;
+
+        internal NameServerListener(string? responseBody = null)
+        {
+            ResponseBody = responseBody ??
+                "{\"brokerAddrTable\":{\"test-broker\":{\"brokerAddrs\":{\"0\":\"172.20.0.2:10911\"}}}}";
+            _thread = new Thread(Listen)
+            {
+                IsBackground = true,
+                Name = "RocketMQ test NameServer listener",
+            };
+            _thread.Start();
+        }
+
+        internal int Port => ((IPEndPoint)_listener.LocalEndpoint).Port;
+
+        internal string ResponseBody { get; set; }
+
+        internal string? LastRequestHeader { get; private set; }
+
+        public void Dispose()
+        {
+            _stopped = true;
+            _listener.Stop();
+            _thread.Join(TimeSpan.FromSeconds(5));
+        }
+
+        private void Listen()
+        {
+            while (!_stopped)
+            {
+                TcpClient client;
+                try
+                {
+                    client = _listener.AcceptTcpClient();
+                }
+                catch (SocketException) when (_stopped)
+                {
+                    return;
+                }
+                catch (ObjectDisposedException)
+                {
+                    return;
+                }
+
+                using (client)
+                {
+                    client.ReceiveTimeout = 5000;
+                    try
+                    {
+                        var stream = client.GetStream();
+                        var length = new byte[4];
+                        stream.ReadExactly(length);
+                        var requestLength = BinaryPrimitives.ReadInt32BigEndian(length);
+                        var request = new byte[requestLength];
+                        stream.ReadExactly(request);
+                        var headerLength = BinaryPrimitives.ReadInt32BigEndian(request);
+                        LastRequestHeader = Encoding.UTF8.GetString(request.AsSpan(4, headerLength));
+
+                        var responseHeader = "{\"code\":0,\"opaque\":1,\"flag\":1}"u8;
+                        var responseBody = Encoding.UTF8.GetBytes(ResponseBody);
+                        var response = new byte[8 + responseHeader.Length + responseBody.Length];
+                        BinaryPrimitives.WriteInt32BigEndian(response, response.Length - 4);
+                        BinaryPrimitives.WriteInt32BigEndian(response.AsSpan(4), responseHeader.Length);
+                        responseHeader.CopyTo(response.AsSpan(8));
+                        responseBody.CopyTo(response.AsSpan(8 + responseHeader.Length));
+                        stream.Write(response);
+                        stream.Flush();
+
+                        while (stream.Read(length) > 0)
+                        {
+                        }
+                    }
+                    catch (IOException)
+                    {
+                        // Cancellation can close a probe connection before the reply is read.
+                    }
+                    catch (SocketException)
+                    {
+                        // Cancellation can close a probe connection before the reply is read.
+                    }
+                }
+            }
+        }
     }
 
     /// <summary>

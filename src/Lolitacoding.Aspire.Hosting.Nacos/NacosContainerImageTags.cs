@@ -16,5 +16,5 @@ public static class NacosContainerImageTags
     public const string Image = "nacos/nacos-server";
 
     /// <summary>The default image tag.</summary>
-    public const string Tag = "latest";
+    public const string Tag = "v3.2.4";
 }

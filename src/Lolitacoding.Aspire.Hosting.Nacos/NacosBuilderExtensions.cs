@@ -1,5 +1,6 @@
 using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Lolitacoding.Aspire.Hosting.Nacos;
 
@@ -106,6 +107,14 @@ public static class NacosBuilderExtensions
         // assigns a free host port to each endpoint that was left alone, and the resource publishes
         // the ones it got so a client never has to guess an offset.
         var resource = new NacosResource(name);
+        string healthCheckName = $"{name}-health";
+        builder.Services.AddHttpClient(healthCheckName);
+        builder.Services.AddHealthChecks().Add(new Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckRegistration(
+            healthCheckName,
+            serviceProvider => new NacosHealthCheck(resource,
+                serviceProvider.GetRequiredService<IHttpClientFactory>()),
+            failureStatus: null,
+            tags: null));
 
         return builder.AddResource(resource)
             .WithImage(NacosContainerImageTags.Image, NacosContainerImageTags.Tag)
@@ -132,7 +141,7 @@ public static class NacosBuilderExtensions
             .WithEnvironment(NacosEnvironmentVariables.AuthToken, DevelopmentAuthToken)
             .WithEnvironment(NacosEnvironmentVariables.AuthIdentityKey, DevelopmentAuthIdentityKey)
             .WithEnvironment(NacosEnvironmentVariables.AuthIdentityValue, DevelopmentAuthIdentityValue)
-            .WithHttpHealthCheck(ReadinessPath, endpointName: NacosResource.HttpEndpointName);
+            .WithHealthCheck(healthCheckName);
     }
 
     /// <summary>

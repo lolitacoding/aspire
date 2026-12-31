@@ -25,7 +25,7 @@ public sealed class NacosBuilderExtensionsTests
         ContainerImageAnnotation image = nacos.Resource.Annotations.OfType<ContainerImageAnnotation>().ShouldHaveSingleItem();
         image.Registry.ShouldBe("docker.io");
         image.Image.ShouldBe("nacos/nacos-server");
-        image.Tag.ShouldBe("latest");
+        image.Tag.ShouldBe("v3.2.4");
     }
 
     [Fact]

@@ -1,5 +1,8 @@
 using Lolitacoding.Aspire.Nacos;
 using Lolitacoding.Nacos;
+using Lolitacoding.Nacos.Client;
+using Lolitacoding.Nacos.Config;
+using Lolitacoding.Nacos.Naming;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -52,21 +55,40 @@ public sealed class NacosClientHostApplicationBuilderExtensionsTests
         options.ServerAddresses.ShouldBe(new[] { "http://override:8848" });
     }
 
-    [Fact]
-    public void AddNacosClient_derives_the_grpc_port_offset_from_the_published_ports()
+    [Theory]
+    [InlineData("51234", "52345", 1111)]
+    [InlineData("52345", "51234", -1111)]
+    public void AddNacosClient_derives_the_grpc_port_offset_from_the_published_ports(
+        string httpPort, string grpcPort, int expectedOffset)
     {
         // Aspire publishes the HTTP and gRPC container ports on independent host ports, so the
         // client has to use the difference instead of assuming the default 1000.
         IHostApplicationBuilder builder = CreateBuilder(
-            ("ConnectionStrings:nacos", "http://localhost:51234"),
-            ("NACOS_PORT", "51234"),
-            ("NACOS_GRPCPORT", "52345"));
+            ("ConnectionStrings:nacos", $"http://localhost:{httpPort}"),
+            ("NACOS_PORT", httpPort),
+            ("NACOS_GRPCPORT", grpcPort));
 
         builder.AddNacosClient();
 
         NacosOptions options = ResolveOptions(builder);
-        options.ServerAddresses.ShouldBe(new[] { "http://localhost:51234" });
-        options.GrpcPortOffset.ShouldBe(1111);
+        options.ServerAddresses.ShouldBe(new[] { $"http://localhost:{httpPort}" });
+        options.GrpcPortOffset.ShouldBe(expectedOffset);
+    }
+
+    [Fact]
+    public async Task AddNacosClient_registers_the_shared_client_with_modules_idle_until_first_use()
+    {
+        IHostApplicationBuilder builder = CreateBuilder(("ConnectionStrings:nacos", "http://localhost:8848"));
+
+        builder.AddNacosClient();
+
+        await using ServiceProvider provider = builder.Services.BuildServiceProvider();
+        NacosClient client = provider.GetRequiredService<NacosClient>();
+        client.Config.ShouldBeSameAs(provider.GetRequiredService<INacosConfigClient>());
+        client.Naming.ShouldBeSameAs(provider.GetRequiredService<INacosNamingClient>());
+        client.GetServerStatus(NacosModules.Config).ShouldBe(NacosServerStatus.Down);
+        client.GetServerStatus(NacosModules.Naming).ShouldBe(NacosServerStatus.Down);
+        client.GetServerStatus(NacosModules.Lock).ShouldBe(NacosServerStatus.Down);
     }
 
     [Fact]

@@ -5,6 +5,7 @@ Lolitacoding.Aspire.RocketMQ.IRocketMQClientFactory.ClientConfig.get -> Org.Apac
 Lolitacoding.Aspire.RocketMQ.IRocketMQClientFactory.CreateProducerAsync(System.Action<Org.Apache.Rocketmq.Producer.Builder!>! configure) -> System.Threading.Tasks.Task<Org.Apache.Rocketmq.Producer!>!
 Lolitacoding.Aspire.RocketMQ.IRocketMQClientFactory.CreatePushConsumerAsync(System.Action<Org.Apache.Rocketmq.PushConsumer.Builder!>! configure) -> System.Threading.Tasks.Task<Org.Apache.Rocketmq.PushConsumer!>!
 Lolitacoding.Aspire.RocketMQ.IRocketMQClientFactory.CreateSimpleConsumerAsync(System.Action<Org.Apache.Rocketmq.SimpleConsumer.Builder!>! configure) -> System.Threading.Tasks.Task<Org.Apache.Rocketmq.SimpleConsumer!>!
+Lolitacoding.Aspire.RocketMQ.IRocketMQClientFactory.ReleaseClientAsync(System.IAsyncDisposable! client) -> System.Threading.Tasks.ValueTask
 Lolitacoding.Aspire.RocketMQ.RocketMQClientSettings
 Lolitacoding.Aspire.RocketMQ.RocketMQClientSettings.AccessKey.get -> string?
 Lolitacoding.Aspire.RocketMQ.RocketMQClientSettings.AccessKey.set -> void

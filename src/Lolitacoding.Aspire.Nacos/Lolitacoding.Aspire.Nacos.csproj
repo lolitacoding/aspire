@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Lolitacoding.Nacos.Extensions.DependencyInjection" />
+    <PackageReference Include="Lolitacoding.Nacos" />
   </ItemGroup>
 
   <ItemGroup>

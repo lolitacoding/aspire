@@ -25,7 +25,7 @@ app.MapPost("/messaging/roundtrip", async (
     CancellationToken cancellationToken) =>
 {
     // The consumer subscribes before the message is sent so that a brand new consumer group cannot miss it.
-    await using var consumer = await factory.CreateSimpleConsumerAsync(consumerBuilder => consumerBuilder
+    var consumer = await factory.CreateSimpleConsumerAsync(consumerBuilder => consumerBuilder
         .SetConsumerGroup(request.ConsumerGroup)
         .SetAwaitDuration(TimeSpan.FromSeconds(5))
         .SetSubscriptionExpression(new Dictionary<string, FilterExpression>
@@ -33,39 +33,50 @@ app.MapPost("/messaging/roundtrip", async (
             [request.Topic] = FilterExpression.SubAll,
         }));
 
-    await using var producer = await factory.CreateProducerAsync(
-        producerBuilder => producerBuilder.SetTopics([request.Topic]));
-
-    var body = Encoding.UTF8.GetBytes(request.Body);
-
-    var receipt = await producer.Send(new Message.Builder()
-        .SetTopic(request.Topic)
-        .SetTag("roundtrip")
-        .SetKeys([request.Key])
-        .SetBody(body)
-        .Build());
-
-    for (var attempt = 0; attempt < 12; attempt++)
+    try
     {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        // The Proxy rejects an invisible duration below 10 seconds (response code 40011).
-        var messages = await consumer.Receive(16, TimeSpan.FromSeconds(10));
-        var received = messages.FirstOrDefault(message => message.Body.AsSpan().SequenceEqual(body));
-
-        if (received is not null)
+        var producer = await factory.CreateProducerAsync(
+            producerBuilder => producerBuilder.SetTopics([request.Topic]));
+        try
         {
-            await consumer.Ack(received);
+            var body = Encoding.UTF8.GetBytes(request.Body);
+            var receipt = await producer.Send(new Message.Builder()
+                .SetTopic(request.Topic)
+                .SetTag("roundtrip")
+                .SetKeys([request.Key])
+                .SetBody(body)
+                .Build());
 
-            return Results.Ok(new RoundTripResult(
-                receipt.MessageId,
-                received.MessageId,
-                received.Topic,
-                Encoding.UTF8.GetString(received.Body)));
+            for (var attempt = 0; attempt < 12; attempt++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                // The Proxy rejects an invisible duration below 10 seconds (response code 40011).
+                var messages = await consumer.Receive(16, TimeSpan.FromSeconds(10));
+                var received = messages.FirstOrDefault(message => message.Body.AsSpan().SequenceEqual(body));
+
+                if (received is not null)
+                {
+                    await consumer.Ack(received);
+                    return Results.Ok(new RoundTripResult(
+                        receipt.MessageId,
+                        received.MessageId,
+                        received.Topic,
+                        Encoding.UTF8.GetString(received.Body)));
+                }
+            }
+
+            return Results.Problem($"The message '{request.Body}' was not received within the timeout.");
+        }
+        finally
+        {
+            await factory.ReleaseClientAsync(producer);
         }
     }
-
-    return Results.Problem($"The message '{request.Body}' was not received within the timeout.");
+    finally
+    {
+        await factory.ReleaseClientAsync(consumer);
+    }
 });
 
 app.Run();

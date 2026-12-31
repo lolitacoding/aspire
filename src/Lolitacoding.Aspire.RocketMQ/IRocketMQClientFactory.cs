@@ -13,8 +13,9 @@ namespace Lolitacoding.Aspire.RocketMQ;
 /// the client, typically the topics and the consumer group.
 /// </para>
 /// <para>
-/// The factory keeps track of the clients it created and shuts them down when the host stops. Disposing a client
-/// yourself is allowed but not required.
+/// The factory keeps track of the clients it created and shuts them down when the host stops. Use
+/// <see cref="ReleaseClientAsync"/> to dispose a short-lived client and remove it from the factory's tracking.
+/// Disposing a client directly is allowed, but the factory retains its reference until the host stops.
 /// </para>
 /// </remarks>
 public interface IRocketMQClientFactory : IAsyncDisposable
@@ -60,4 +61,20 @@ public interface IRocketMQClientFactory : IAsyncDisposable
     /// </param>
     /// <returns>The created consumer.</returns>
     Task<SimpleConsumer> CreateSimpleConsumerAsync(Action<SimpleConsumer.Builder> configure);
+
+    /// <summary>
+    /// Disposes a client created by this factory and removes it from lifetime tracking.
+    /// </summary>
+    /// <param name="client">The client to release.</param>
+    /// <returns>A task that completes after the client has been disposed.</returns>
+    /// <remarks>
+    /// Prefer reusing clients for the lifetime of the application. For a short-lived client, call this
+    /// method in a <see langword="finally"/> block instead of disposing the client directly. The default
+    /// implementation disposes the client, preserving compatibility with other factory implementations.
+    /// </remarks>
+    ValueTask ReleaseClientAsync(IAsyncDisposable client)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        return client.DisposeAsync();
+    }
 }

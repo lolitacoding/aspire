@@ -112,7 +112,7 @@ it creates and shuts them down when the host stops, so a long-lived client does 
 
 ```csharp
 // Producer: the topics must be declared.
-await using Producer producer = await factory.CreateProducerAsync(builder => builder
+Producer producer = await factory.CreateProducerAsync(builder => builder
     .SetTopics(["orders", "order-events"])
     .SetMaxAttempts(3));
 
@@ -124,7 +124,7 @@ await producer.Send(new Message.Builder()
 
 ```csharp
 // Push consumer: the client invokes the listener on its own threads.
-await using PushConsumer consumer = await factory.CreatePushConsumerAsync(builder => builder
+PushConsumer consumer = await factory.CreatePushConsumerAsync(builder => builder
     .SetConsumerGroup("orders-consumer")
     .SetSubscriptionExpression(new Dictionary<string, FilterExpression>
     {
@@ -135,7 +135,7 @@ await using PushConsumer consumer = await factory.CreatePushConsumerAsync(builde
 
 ```csharp
 // Simple (pull) consumer: receive a batch on demand.
-await using SimpleConsumer consumer = await factory.CreateSimpleConsumerAsync(builder => builder
+SimpleConsumer consumer = await factory.CreateSimpleConsumerAsync(builder => builder
     .SetConsumerGroup("orders-pull")
     .SetAwaitDuration(TimeSpan.FromSeconds(10))
     .SetSubscriptionExpression(new Dictionary<string, FilterExpression>
@@ -157,6 +157,26 @@ keeps a received but unacknowledged message hidden from other consumers.
 
 Create a client once per application (typically in a hosted service or a singleton) instead of once
 per message: clients start gRPC connections, discover routes and hold heartbeats.
+
+For a short-lived client, use `ReleaseClientAsync` in a `finally` block. It disposes the client and
+removes the factory's reference:
+
+```csharp
+Producer producer = await factory.CreateProducerAsync(builder => builder.SetTopics(["orders"]));
+try
+{
+    await producer.Send(message);
+}
+finally
+{
+    await factory.ReleaseClientAsync(producer);
+}
+```
+
+Direct disposal remains supported, but the factory retains that reference until shutdown. Factory
+shutdown rejects new creation, waits for in-flight creation and release operations, and also
+disposes clients whose creation finishes after shutdown begins. Concurrent shutdown calls share
+one completion.
 
 ## 3. Settings
 
@@ -289,23 +309,30 @@ resource is not a container, so `WithLifetime` and friends do not apply to it di
 The server image is pinned to `docker.io/apache/rocketmq:5.5.0`, the newest release that actually
 has a Docker tag (the 5.5.1 release exists on GitHub, but the registry only serves 5.5.0 as of
 2026-10-17). Override it with `WithImageTag`. The Dashboard uses
-`docker.io/apacherocketmq/rocketmq-dashboard:latest` and has its own versioning.
+`docker.io/apacherocketmq/rocketmq-dashboard` and is pinned to the verified digest in
+`RocketMQContainerImageTags.DashboardSHA`. To use another Dashboard build, call `WithImageTag(...)`
+or `WithImageSHA256(...)` in the `configureContainer` callback. Setting a tag clears the default
+digest, so standard Aspire image customization continues to work.
 
 ## 6. Health checks
 
 Neither the NameServer, the Broker nor the Proxy exposes an HTTP readiness endpoint. The integration
-therefore registers a health check that proves the NameServer accepts TCP connections and, when the
-Proxy is present, that the Proxy completes the HTTP/2 handshake that gRPC requires. A plain TCP
-connect is not enough: container platform port forwarders accept (and immediately reset) connections
-while the container process is still starting, so a TCP probe would report the Proxy as ready before
-`mqproxy` is listening. Because the Proxy only starts after the Broker has registered with the
-NameServer, a Proxy that answers HTTP/2 also proves that the Broker joined the cluster.
+queries the NameServer's read-only Broker cluster information API and requires a registered Broker
+address. It also requires the Broker container to be `Running`: after a Broker exits, its registration
+can remain in the NameServer until its heartbeat expires. This check applies with and without a Proxy
+and does not publish the Broker's remoting ports to the host.
+
+When the Proxy is present, the check also requires it to complete the HTTP/2 handshake that gRPC
+requires. A plain TCP connect is not enough: container platform port forwarders accept (and
+immediately reset) connections while the container process is still starting, so a TCP probe would
+report the Proxy as ready before `mqproxy` is listening.
 
 The logical RocketMQ resource is not a container, so nothing would move it to the `Running` state
 and Aspire would never start its health monitor. The integration therefore gives it an initial
 snapshot with `State = Running`; the health check is the readiness signal, and it stays `Unhealthy`
-until the endpoints answer. Without this, `WaitFor(rocketmq)` would wait forever even after
-the containers were up.
+until the Broker is running and registered and the optional Proxy answers HTTP/2. Without the initial
+snapshot, `WaitFor(rocketmq)` would wait forever even after the containers were up. The checks establish
+deployment readiness; they do not verify topic creation, message delivery or application credentials.
 
 `AddRocketMQClient` independently registers a TCP probe of the Proxy endpoint. A TCP connect proves
 that the process is listening; the topics themselves are the application's responsibility (see
@@ -338,8 +365,9 @@ one-shot `mqadmin updateTopic` container, and only then starts the API with the 
 The sample exposes:
 
 * `GET /` — the injected connection string.
-* `POST /messages` with `{ "body": "hello" }` — sends one message to `sample-topic` with the client
-  factory. Pass a `topic` as well to use another topic that already exists.
+* `POST /messages` with `{ "body": "hello" }` — sends a message through one shared producer, created
+  by a hosted service with the client factory. It warms the route for `sample-topic` at startup;
+  pass a `topic` to use another topic that already exists.
 * `GET /health` — the health check endpoint.
 
 Open the RocketMQ Dashboard from the Aspire dashboard to inspect topics and consumer groups.
@@ -369,4 +397,4 @@ They skip themselves when no Docker or Podman runtime is reachable. Set
 | Remoting (non-gRPC) clients connecting to the Broker from the host | Requires `brokerIP1` plus fixed 10909/10911/10912 host ports, which breaks the container network addressing that the Proxy and Dashboard rely on. |
 | ACL (`aclEnable`, access key/secret key, TLS/mTLS) in the server containers | Requires a mounted Broker configuration file and additional verification. The client integration can send ACL credentials, but the hosting integration does not configure the server side. |
 | Clusters (multiple Brokers, DLedger, Controller mode) | Out of scope; this integration targets single-node development. |
-| Health checks in publish/manifest mode | The TCP and HTTP/2 probes run inside the AppHost process and are only meaningful in run mode. |
+| Health checks in publish/manifest mode | The NameServer registration query, container state check and HTTP/2 probe run inside the AppHost process and are only meaningful in run mode. |

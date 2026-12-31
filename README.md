@@ -5,6 +5,9 @@ Each package lives in its own folder under `src/`, and each integration has its 
 
 This repository targets **.NET 11** and **Aspire 17**. Each integration's hosting and client packages
 share a version based on the Aspire release, with an optional fourth number for integration updates.
+Aspire SDK dependencies require **17.0.1 or later**, with no upper version bound. The Nacos client
+integration requires **Lolitacoding.Nacos 0.3.0 or later**. These are the tested baselines; a later
+release with breaking changes still needs compatibility checks before upgrading.
 
 ## Integrations
 
@@ -48,8 +51,11 @@ using Lolitacoding.Aspire.Nacos;
 builder.AddNacosClient(configure: options => options.Optional = true);
 ```
 
+The Nacos SDK connects modules on first use. Select startup connections explicitly with
+`AddNacosHostedService` when the application needs them ready before it starts serving requests.
 See [docs/nacos.md](docs/nacos.md) for ports, persistence, authentication and how the client derives
-the gRPC port offset from the values the hosting resource injects.
+the gRPC port offset from the values the hosting resource injects, including for an independent
+`IConfiguration` source.
 
 ## RocketMQ in one minute
 
@@ -112,12 +118,17 @@ dotnet test tests/Lolitacoding.Aspire.RocketMQ.Tests/Lolitacoding.Aspire.RocketM
 dotnet pack Lolitacoding.Aspire.slnx -c Release -o artifacts
 ```
 
-The unit tests do not need a container runtime. The RocketMQ end-to-end tests do; they skip
+The unit tests do not need a container runtime. The Nacos and RocketMQ end-to-end tests do; they skip
 themselves when Docker or Podman is not reachable:
 
 ```bash
+dotnet test tests/Lolitacoding.Aspire.Nacos.IntegrationTests/Lolitacoding.Aspire.Nacos.IntegrationTests.csproj -c Release
 dotnet test tests/Lolitacoding.Aspire.RocketMQ.IntegrationTests/Lolitacoding.Aspire.RocketMQ.IntegrationTests.csproj -c Release
 ```
+
+The Nacos test verifies initial configuration loading and hot reload through the sample API. The
+RocketMQ tests verify message round trips and an unconsumed message surviving a full restart. CI
+requires both container suites to execute before publishing.
 
 To try an integration end to end, run one of the sample AppHosts with Docker running:
 

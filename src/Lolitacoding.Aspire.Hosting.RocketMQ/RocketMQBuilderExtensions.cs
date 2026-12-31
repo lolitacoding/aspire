@@ -2,6 +2,7 @@ using System.Net.Sockets;
 using Aspire.Hosting.ApplicationModel;
 using Lolitacoding.Aspire.Hosting.RocketMQ;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace Aspire.Hosting;
 
@@ -69,17 +70,21 @@ public static class RocketMQBuilderExtensions
         resource.NameServer = nameServer;
         resource.Broker = broker;
 
-        // RocketMQ exposes no HTTP health endpoint, so the integration registers a TCP probe of the endpoints a
-        // host process can reach. Without it, WaitFor(rocketmq) would not wait for anything meaningful.
-        builder.Services.AddHealthChecks().AddCheck(HealthCheckKey(resource), new RocketMQHealthCheck(resource));
+        // Query Broker registration through the host-visible NameServer and check the Broker container state;
+        // a listening NameServer or Proxy alone does not prove that the Broker is available.
+        builder.Services.AddHealthChecks().Add(new HealthCheckRegistration(
+            HealthCheckKey(resource),
+            serviceProvider => new RocketMQHealthCheck(resource, serviceProvider.GetRequiredService<ResourceNotificationService>()),
+            failureStatus: null,
+            tags: null));
 
         var resourceBuilder = builder.AddResource(resource)
             .WithHealthCheck(HealthCheckKey(resource))
             // This resource is not a container, so nothing would ever move it to the Running state and Aspire would
             // never start the health monitor: WaitForResourceHealthyAsync("rocketmq") would wait forever even
             // though the containers are up. Starting in Running makes the health check the single source of truth
-            // for readiness; it reports Unhealthy until the NameServer (and the Proxy, when present) accept
-            // connections.
+            // for readiness; it reports Unhealthy until the Broker is running and registered and the optional
+            // Proxy answers HTTP/2.
             .WithInitialState(new CustomResourceSnapshot
             {
                 ResourceType = "RocketMQ",
@@ -193,6 +198,7 @@ public static class RocketMQBuilderExtensions
 
         var dashboardBuilder = builder.ApplicationBuilder.AddResource(dashboard)
             .WithImage(RocketMQContainerImageTags.DashboardImage, RocketMQContainerImageTags.DashboardTag)
+            .WithImageSHA256(RocketMQContainerImageTags.DashboardSHA)
             .WithImageRegistry(RocketMQContainerImageTags.DashboardRegistry)
             .WithHttpEndpoint(
                 name: RocketMQDashboardResource.HttpEndpointName,

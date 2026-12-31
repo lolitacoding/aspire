@@ -6,16 +6,17 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 namespace Lolitacoding.Aspire.Hosting.RocketMQ;
 
 /// <summary>
-/// Health check that verifies that the RocketMQ endpoints a host process can reach are ready: the NameServer
-/// accepts TCP connections and, when configured, the gRPC Proxy answers an HTTP/2 handshake.
+/// Verifies that the Broker container is running and registered with the NameServer and that, when configured,
+/// the gRPC Proxy answers an HTTP/2 handshake.
 /// </summary>
 /// <remarks>
 /// RocketMQ exposes no HTTP readiness endpoint on the NameServer, the Broker or the Proxy. A plain TCP connect
 /// is not enough for the Proxy: container platform port forwarders accept (and immediately reset) connections
 /// while the container process is still starting, so a TCP probe would report the Proxy as ready before
 /// <c>mqproxy</c> is listening. Completing the HTTP/2 client preface therefore also proves that the gRPC server
-/// is up. The Proxy only starts after the Broker has registered with the NameServer (its startup command polls
-/// <c>mqadmin clusterList</c>), so a Proxy that answers HTTP/2 also means the Broker joined the cluster.
+/// is up. Broker registration is checked independently through the NameServer remoting API, including when no
+/// Proxy is configured. The container state is checked as well because a stopped Broker can remain in the
+/// NameServer registry until its heartbeat expires.
 /// </remarks>
 internal sealed class RocketMQHealthCheck : IHealthCheck
 {
@@ -33,6 +34,7 @@ internal sealed class RocketMQHealthCheck : IHealthCheck
     private static readonly byte[] EmptySettingsFrame = [0, 0, 0, 0x04, 0, 0, 0, 0, 0];
 
     private readonly RocketMQResource _resource;
+    private readonly ResourceNotificationService _notifications;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RocketMQHealthCheck"/> class.
@@ -41,9 +43,11 @@ internal sealed class RocketMQHealthCheck : IHealthCheck
     /// The logical RocketMQ resource. The endpoints are read lazily so that a Proxy added after the health check
     /// was registered is still probed.
     /// </param>
-    public RocketMQHealthCheck(RocketMQResource resource)
+    /// <param name="notifications">The container lifecycle notifications of the AppHost.</param>
+    public RocketMQHealthCheck(RocketMQResource resource, ResourceNotificationService notifications)
     {
         _resource = resource;
+        _notifications = notifications;
     }
 
     /// <inheritdoc />
@@ -51,6 +55,7 @@ internal sealed class RocketMQHealthCheck : IHealthCheck
         HealthCheckContext context,
         CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var failures = new List<string>();
         var probed = 0;
 
@@ -68,13 +73,23 @@ internal sealed class RocketMQHealthCheck : IHealthCheck
                 }
                 else
                 {
-                    await ProbeTcpAsync(host, port, cancellationToken).ConfigureAwait(false);
+                    await RocketMQNameServerProbe.CheckBrokerRegistrationAsync(host, port, cancellationToken).ConfigureAwait(false);
                 }
             }
             catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {
                 failures.Add($"{label}: {exception.Message}");
             }
+        }
+
+        if (_resource.Broker is not { } broker)
+        {
+            failures.Add("broker: No Broker is configured.");
+        }
+        else if (!_notifications.TryGetCurrentState(broker.Name, out var state) ||
+            !string.Equals(state.Snapshot.State?.Text, KnownResourceStates.Running, StringComparison.OrdinalIgnoreCase))
+        {
+            failures.Add($"broker: The Broker container '{broker.Name}' is not running.");
         }
 
         if (failures.Count > 0)
@@ -84,9 +99,9 @@ internal sealed class RocketMQHealthCheck : IHealthCheck
 
         return probed switch
         {
-            0 => HealthCheckResult.Healthy("No RocketMQ endpoint is exposed."),
-            1 => HealthCheckResult.Healthy("The RocketMQ NameServer accepts connections."),
-            _ => HealthCheckResult.Healthy("The RocketMQ NameServer accepts connections and the Proxy speaks HTTP/2."),
+            0 => HealthCheckResult.Unhealthy("No RocketMQ NameServer endpoint is exposed."),
+            1 => HealthCheckResult.Healthy("The Broker is running and registered with the RocketMQ NameServer."),
+            _ => HealthCheckResult.Healthy("The Broker is running and registered with the RocketMQ NameServer and the Proxy speaks HTTP/2."),
         };
     }
 
@@ -129,15 +144,6 @@ internal sealed class RocketMQHealthCheck : IHealthCheck
         }
 
         return ParseHostAndPort(hostAndPort);
-    }
-
-    private static async Task ProbeTcpAsync(string host, int port, CancellationToken cancellationToken)
-    {
-        using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeoutSource.CancelAfter(ConnectTimeout);
-
-        using var client = new TcpClient();
-        await client.ConnectAsync(host, port, timeoutSource.Token).ConfigureAwait(false);
     }
 
     private static async Task ProbeHttp2Async(string host, int port, CancellationToken cancellationToken)

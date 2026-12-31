@@ -36,6 +36,6 @@ internal sealed class RocketMQClientHostedService : IHostedService
             ? _serviceProvider.GetRequiredService<IRocketMQClientFactory>()
             : _serviceProvider.GetRequiredKeyedService<IRocketMQClientFactory>(_serviceKey);
 
-        await factory.DisposeAsync().ConfigureAwait(false);
+        await factory.DisposeAsync().AsTask().WaitAsync(cancellationToken).ConfigureAwait(false);
     }
 }

@@ -230,7 +230,11 @@ public class RocketMQBuilderExtensionsTests
 
         Assert.Equal("rocketmq-dashboard", dashboard.Name);
         Assert.Same(resource, dashboard.Parent);
-        AssertImage(dashboard, RocketMQContainerImageTags.DashboardImage, RocketMQContainerImageTags.DashboardTag);
+        AssertImage(dashboard, RocketMQContainerImageTags.DashboardImage, tag: null);
+        Assert.Equal(RocketMQContainerImageTags.DashboardSHA,
+            Assert.Single(dashboard.Annotations.OfType<ContainerImageAnnotation>()).SHA256);
+        Assert.True(dashboard.TryGetContainerImageName(out var imageName));
+        Assert.Equal($"docker.io/apacherocketmq/rocketmq-dashboard@sha256:{RocketMQContainerImageTags.DashboardSHA}", imageName);
 
         var endpoint = Assert.Single(dashboard.Annotations.OfType<EndpointAnnotation>());
         Assert.Equal(RocketMQDashboardResource.HttpEndpointName, endpoint.Name);
@@ -408,7 +412,9 @@ public class RocketMQBuilderExtensionsTests
         AssertImage(resource.StoreInitializer!, RocketMQContainerImageTags.Image, "5.4.0");
 
         // The dashboard ships in a different image with its own versioning.
-        AssertImage(resource.Dashboard!, RocketMQContainerImageTags.DashboardImage, RocketMQContainerImageTags.DashboardTag);
+        AssertImage(resource.Dashboard!, RocketMQContainerImageTags.DashboardImage, tag: null);
+        Assert.Equal(RocketMQContainerImageTags.DashboardSHA,
+            Assert.Single(resource.Dashboard!.Annotations.OfType<ContainerImageAnnotation>()).SHA256);
     }
 
     [Fact]
@@ -421,13 +427,13 @@ public class RocketMQBuilderExtensionsTests
     }
 
     [Fact]
-    public async Task HealthCheckReportsHealthyWhenTheNameServerAcceptsConnections()
+    public async Task HealthCheckReportsHealthyWhenTheBrokerIsRunningAndRegistered()
     {
-        using var listener = CreateListener();
+        using var listener = new NameServerListener();
         var builder = CreateBuilder();
 
         builder.AddRocketMQ("rocketmq");
-        AllocateEndpoints(GetRocketMQResource(builder), nameServerPort: GetPort(listener));
+        AllocateEndpoints(GetRocketMQResource(builder), nameServerPort: listener.Port);
 
         var result = await RunHealthCheckAsync(builder);
 
@@ -437,14 +443,14 @@ public class RocketMQBuilderExtensionsTests
     [Fact]
     public async Task HealthCheckReportsHealthyWhenTheProxyAcceptsConnectionsToo()
     {
-        using var nameServerListener = CreateListener();
+        using var nameServerListener = new NameServerListener();
         using var proxyListener = new Http2Listener();
         var builder = CreateBuilder();
 
         builder.AddRocketMQ("rocketmq").WithProxy();
         AllocateEndpoints(
             GetRocketMQResource(builder),
-            nameServerPort: GetPort(nameServerListener),
+            nameServerPort: nameServerListener.Port,
             proxyPort: proxyListener.Port);
 
         var result = await RunHealthCheckAsync(builder);
@@ -455,13 +461,13 @@ public class RocketMQBuilderExtensionsTests
     [Fact]
     public async Task HealthCheckReportsUnhealthyWhenTheProxyIsNotStarted()
     {
-        using var nameServerListener = CreateListener();
+        using var nameServerListener = new NameServerListener();
         var builder = CreateBuilder();
 
         builder.AddRocketMQ("rocketmq").WithProxy();
         AllocateEndpoints(
             GetRocketMQResource(builder),
-            nameServerPort: GetPort(nameServerListener),
+            nameServerPort: nameServerListener.Port,
             proxyPort: GetUnusedPort());
 
         var result = await RunHealthCheckAsync(builder);
@@ -538,6 +544,18 @@ public class RocketMQBuilderExtensionsTests
 
         // The callback runs after the integration sets JAVA_OPTS, so its value wins.
         Assert.Equal("-Xmx512m", environment[RocketMQDashboardResource.JavaOptionsEnvironmentVariable]);
+    }
+
+    [Fact]
+    public void WithDashboardLetsTheContainerCallbackOverrideThePinnedImage()
+    {
+        var builder = CreateBuilder();
+
+        builder.AddRocketMQ("rocketmq").WithDashboard(configureContainer: dashboard => dashboard.WithImageTag("custom"));
+
+        var image = Assert.Single(GetRocketMQResource(builder).Dashboard!.Annotations.OfType<ContainerImageAnnotation>());
+        Assert.Equal("custom", image.Tag);
+        Assert.Null(image.SHA256);
     }
 
     [Fact]

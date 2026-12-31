@@ -1,3 +1,4 @@
+using System.Globalization;
 using Lolitacoding.Aspire.Nacos;
 using Lolitacoding.Nacos.AspNetCore;
 using Lolitacoding.Nacos.Extensions.Configuration;
@@ -21,6 +22,7 @@ builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
 });
 
 // 1. Nacos clients for programmatic config and naming access, bound from the connection string.
+//    Modules connect on first use; the service registration below activates Naming at startup.
 builder.AddNacosClient(configure: options =>
 {
     options.Namespace = "public";
@@ -30,13 +32,21 @@ builder.AddNacosClient(configure: options =>
 
 // 2. Pull application settings from Nacos, with hot reload. The host overload connects the
 //    source's diagnostics to the logging configured above, so a change is visible without any
-//    extra wiring.
+//    extra wiring. This source owns its Config client and uses the independently assigned ports
+//    Aspire injects alongside the connection string, just as AddNacosClient does above.
 builder.AddNacosConfiguration(options =>
 {
-    options.ServerAddresses = [serverAddress];
-    options.Namespace = "public";
+    options.Client.ServerAddresses = [serverAddress];
+    options.Client.Namespace = "public";
+    options.Client.Optional = true;
+
+    if (int.TryParse(builder.Configuration["NACOS_PORT"], NumberStyles.Integer, CultureInfo.InvariantCulture, out int httpPort)
+        && int.TryParse(builder.Configuration["NACOS_GRPCPORT"], NumberStyles.Integer, CultureInfo.InvariantCulture, out int grpcPort))
+    {
+        options.Client.GrpcPortOffset = grpcPort - httpPort;
+    }
+
     options.DataIds = ["sample-api.json"];
-    options.Optional = true;
 });
 
 // 3. Register this process as a Nacos instance for the lifetime of the application.

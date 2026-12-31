@@ -422,4 +422,34 @@ public class RocketMQClientExtensionsTests
             serviceProvider.GetRequiredService<IRocketMQClientFactory>(),
             serviceProvider.GetRequiredKeyedService<IRocketMQClientFactory>("orders"));
     }
+
+    [Fact]
+    public async Task HostedServiceHonorsTheShutdownCancellationToken()
+    {
+        var builder = CreateBuilder("NameServer=localhost:9876;Proxy=localhost:8081");
+        builder.AddRocketMQClient(ConnectionName);
+        await using var serviceProvider = builder.Services.BuildServiceProvider();
+        var factory = (RocketMQClientFactory)serviceProvider.GetRequiredService<IRocketMQClientFactory>();
+        var allowDisposal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await factory.BuildAsync(() => Task.FromResult(new BlockingClient(allowDisposal.Task)));
+        var hostedService = new RocketMQClientHostedService(serviceProvider, serviceKey: null);
+        using var timeout = new CancellationTokenSource();
+        await timeout.CancelAsync();
+
+        try
+        {
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => hostedService.StopAsync(timeout.Token));
+        }
+        finally
+        {
+            allowDisposal.TrySetResult();
+        }
+
+        await factory.DisposeAsync();
+    }
+
+    private sealed class BlockingClient(Task disposal) : IAsyncDisposable
+    {
+        public ValueTask DisposeAsync() => new(disposal);
+    }
 }

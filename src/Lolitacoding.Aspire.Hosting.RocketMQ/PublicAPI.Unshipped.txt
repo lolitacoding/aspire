@@ -6,6 +6,7 @@ const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQBrokerResource.Port = 10911 -
 const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQBrokerResource.StoreMountPath = "/home/rocketmq/store" -> string!
 const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQContainerImageTags.DashboardImage = "apacherocketmq/rocketmq-dashboard" -> string!
 const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQContainerImageTags.DashboardRegistry = "docker.io" -> string!
+const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQContainerImageTags.DashboardSHA = "ce78506bd6fe01095bf1b37c954625e363ba5afae5d1539b77f395785d445e33" -> string!
 const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQContainerImageTags.DashboardTag = "latest" -> string!
 const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQContainerImageTags.Image = "apache/rocketmq" -> string!
 const Lolitacoding.Aspire.Hosting.RocketMQ.RocketMQContainerImageTags.Registry = "docker.io" -> string!

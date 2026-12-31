@@ -14,7 +14,6 @@
     <!-- The service consumes the published Lolitacoding.Nacos packages, exactly as a user would.
          Only the Aspire client integration is a local project reference. -->
     <PackageReference Include="Lolitacoding.Nacos" />
-    <PackageReference Include="Lolitacoding.Nacos.Extensions.DependencyInjection" />
     <PackageReference Include="Lolitacoding.Nacos.Extensions.Configuration" />
     <PackageReference Include="Lolitacoding.Nacos.AspNetCore" />
     <ProjectReference Include="..\..\..\src\Lolitacoding.Aspire.Nacos\Lolitacoding.Aspire.Nacos.csproj" />

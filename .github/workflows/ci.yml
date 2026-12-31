@@ -93,39 +93,8 @@ jobs:
           -p:ContinuousIntegrationBuild=true
 
       - name: Validate the packages
-        # The expected list grows with every new integration; the count and the per-package
-        # contents are checked so an empty or partial artifacts directory fails here rather
-        # than at the feed.
-        run: |
-          expected=(
-            Lolitacoding.Aspire.Hosting.Nacos
-            Lolitacoding.Aspire.Nacos
-            Lolitacoding.Aspire.Hosting.RocketMQ
-            Lolitacoding.Aspire.RocketMQ
-          )
-          count_pkg=$(find ./artifacts -maxdepth 1 -name '*.nupkg' | wc -l)
-          count_sym=$(find ./artifacts -maxdepth 1 -name '*.snupkg' | wc -l)
-          echo "nupkg=$count_pkg snupkg=$count_sym expected=${#expected[@]}"
-          test "$count_pkg" -eq "${#expected[@]}"
-          test "$count_sym" -eq "${#expected[@]}"
-
-          for assembly in "${expected[@]}"; do
-            pkg=$(find ./artifacts -maxdepth 1 -name "$assembly.[0-9]*.nupkg" -print -quit)
-            test -n "$pkg" || { echo "$assembly: no package was produced"; exit 1; }
-            find ./artifacts -maxdepth 1 -name "$assembly.[0-9]*.snupkg" | grep -q . \
-              || { echo "$assembly: no symbol package was produced"; exit 1; }
-            # -Z1 lists the entry names alone, so each check is an exact match rather than a
-            # substring that another package's path could satisfy.
-            unzip -Z1 "$pkg" > entries.txt
-            grep -qx "lib/net11.0/$assembly.dll" entries.txt \
-              || { echo "$assembly: $pkg has no lib/net11.0/$assembly.dll"; exit 1; }
-            grep -qx "README.md" entries.txt \
-              || { echo "$assembly: $pkg has no README.md"; exit 1; }
-            grep -qx "$assembly.nuspec" entries.txt \
-              || { echo "$assembly: $pkg has no nuspec"; exit 1; }
-            grep -qx "icon.png" entries.txt \
-              || { echo "$assembly: $pkg has no icon.png"; exit 1; }
-          done
+        shell: pwsh
+        run: ./tools/Validate-Packages.ps1 -ArtifactDirectory ./artifacts
 
       - name: Upload packages
         uses: actions/upload-artifact@v4
@@ -134,10 +103,10 @@ jobs:
           path: ./artifacts/*
 
   integration:
-    name: RocketMQ container integration tests
+    name: Container integration tests
     runs-on: ubuntu-latest
     needs: build
-    # Pulling and starting the RocketMQ images is slow, so pull requests skip this job; pushes to
+    # Pulling and starting the integration images is slow, so pull requests skip this job; pushes to
     # main and release tags still exercise the end-to-end path.
     if: github.event_name != 'pull_request'
     timeout-minutes: 45
@@ -156,8 +125,17 @@ jobs:
       - name: Build
         run: dotnet build Lolitacoding.Aspire.slnx -c Release
 
-      - name: Integration tests
-        # The tests skip themselves when no container runtime is reachable.
+      - name: Nacos integration tests
+        env:
+          NACOS_TESTS_ASSUME_CONTAINER_RUNTIME: '1'
+        run: >
+          dotnet test tests/Lolitacoding.Aspire.Nacos.IntegrationTests/Lolitacoding.Aspire.Nacos.IntegrationTests.csproj
+          -c Release --no-build
+
+      - name: RocketMQ integration tests
+        # Local runs may skip without a runtime; a release gate must actually exercise containers.
+        env:
+          ROCKETMQ_TESTS_ASSUME_CONTAINER_RUNTIME: '1'
         run: >
           dotnet test tests/Lolitacoding.Aspire.RocketMQ.IntegrationTests/Lolitacoding.Aspire.RocketMQ.IntegrationTests.csproj
           -c Release --no-build

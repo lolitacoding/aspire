@@ -3,6 +3,8 @@
 Aspire hosting integration for [Nacos](https://nacos.io) 3.x. It adds a Nacos server container to an
 [.NET Aspire](https://learn.microsoft.com/dotnet/aspire/) AppHost and exposes a connection string
 for the services that reference it.
+The package targets .NET 11 and requires Aspire **17.0.1 or later**, with no upper version bound.
+Later releases with breaking changes need compatibility checks before upgrading.
 
 ```shell
 dotnet add package Lolitacoding.Aspire.Hosting.Nacos
@@ -50,11 +52,11 @@ builder.AddNacos("nacos")
     .WithAuthentication();
 ```
 
-The image defaults to `docker.io/nacos/nacos-server:latest`. Pin a version with the standard Aspire
-method:
+The image defaults to `docker.io/nacos/nacos-server:v3.2.4`, which is exercised by the container
+integration tests. Override the version with the standard Aspire method:
 
 ```csharp
-builder.AddNacos("nacos").WithImageTag("v3.2.4");
+builder.AddNacos("nacos").WithImageTag("your-verified-tag");
 ```
 
 The container image requires a signing key and a server identity from 3.2 on, whether or not
@@ -79,6 +81,10 @@ the two are published independently. The resource therefore also injects `NACOS_
 `NACOS_GRPCPORT`; `AddNacosClient` in
 [`Lolitacoding.Aspire.Nacos`](https://www.nuget.org/packages/Lolitacoding.Aspire.Nacos) sets
 `NacosOptions.GrpcPortOffset` to the difference between them.
+The client integration requires `Lolitacoding.Nacos` **0.3.0 or later**. Its independent
+`IConfiguration` source accepts the same offset through `source.Client.GrpcPortOffset`; see the
+[configuration example](https://github.com/lolitacoding/aspire/blob/main/docs/nacos.md#2-consume-the-connection-string).
+Both clients support independently assigned host ports when configured this way.
 
 A client that reads only the connection string has to be told the offset. Either configure
 `NacosOptions.GrpcPortOffset` explicitly, or pin the ports at a known distance:

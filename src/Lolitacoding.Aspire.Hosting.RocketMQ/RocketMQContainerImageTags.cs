@@ -37,8 +37,14 @@ public static class RocketMQContainerImageTags
     public const string DashboardImage = "apacherocketmq/rocketmq-dashboard";
 
     /// <summary>
-    /// The tag of <see cref="DashboardImage"/>. The project only documents <c>latest</c>; the container port
-    /// (<c>8082</c>) is taken from the 2.1.0 release.
+    /// The tag of <see cref="DashboardImage"/>. The image is pinned by <see cref="DashboardSHA"/>
+    /// so changes to this tag do not silently change the deployed Dashboard.
     /// </summary>
     public const string DashboardTag = "latest";
+
+    /// <summary>
+    /// The verified multi-platform image digest of <see cref="DashboardImage"/>. Update it only after
+    /// the container integration tests pass against the replacement image.
+    /// </summary>
+    public const string DashboardSHA = "ce78506bd6fe01095bf1b37c954625e363ba5afae5d1539b77f395785d445e33";
 }

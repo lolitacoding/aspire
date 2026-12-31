@@ -48,7 +48,7 @@ it creates and shuts them down when the host stops, so a long-lived client does 
 
 ```csharp
 // Producer: the topics must be declared.
-await using Producer producer = await factory.CreateProducerAsync(builder => builder
+Producer producer = await factory.CreateProducerAsync(builder => builder
     .SetTopics(["orders", "order-events"])
     .SetMaxAttempts(3));
 
@@ -60,7 +60,7 @@ await producer.Send(new Message.Builder()
 
 ```csharp
 // Push consumer: the client invokes the listener on its own threads.
-await using PushConsumer consumer = await factory.CreatePushConsumerAsync(builder => builder
+PushConsumer consumer = await factory.CreatePushConsumerAsync(builder => builder
     .SetConsumerGroup("orders-consumer")
     .SetSubscriptionExpression(new Dictionary<string, FilterExpression>
     {
@@ -71,7 +71,7 @@ await using PushConsumer consumer = await factory.CreatePushConsumerAsync(builde
 
 ```csharp
 // Simple (pull) consumer: receive a batch on demand.
-await using SimpleConsumer consumer = await factory.CreateSimpleConsumerAsync(builder => builder
+SimpleConsumer consumer = await factory.CreateSimpleConsumerAsync(builder => builder
     .SetConsumerGroup("orders-pull")
     .SetAwaitDuration(TimeSpan.FromSeconds(10))
     .SetSubscriptionExpression(new Dictionary<string, FilterExpression>
@@ -92,6 +92,25 @@ foreach (MessageView message in messages)
 
 Create a client once per application (typically in a hosted service or a singleton) instead of once
 per message: clients start gRPC connections, discover routes and hold heartbeats.
+
+For a short-lived client, use `ReleaseClientAsync` in a `finally` block. It disposes the client and
+removes the factory's reference, so creating and releasing clients does not grow the tracking set:
+
+```csharp
+Producer producer = await factory.CreateProducerAsync(builder => builder.SetTopics(["orders"]));
+try
+{
+    await producer.Send(message);
+}
+finally
+{
+    await factory.ReleaseClientAsync(producer);
+}
+```
+
+Disposing a client directly is supported, but its reference remains tracked until the factory
+stops. Shutdown rejects new creation, waits for in-flight creation and release operations, and
+disposes clients that finish being created after shutdown starts.
 
 RocketMQ's gRPC clients do not create topics automatically, so create each topic on the server (for
 example with `mqadmin updateTopic`) before creating a producer or consumer. See the
